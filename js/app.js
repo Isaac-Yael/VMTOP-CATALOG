@@ -455,6 +455,7 @@ function createCard(p) {
   card.innerHTML = `
     ${desc ? `<span class="discount-badge">${escHtml(String(desc))}%</span>` : ''}
     ${str ? `<span class="straven-badge">Straven</span>` : ''}
+    ${p.destacado ? `<span class="destacado-badge">⭐ Destacado</span>` : ''}
     ${(BF_ACTIVE && !str) ? `<span class="bf-badge" aria-label="Buen Fin: ${BUEN_FIN.pct}% de descuento en precio mayoreo"><small>Buen Fin</small><b>-${BUEN_FIN.pct}%</b><small>en mayoreo</small></span>` : ''}
     <div class="card-img-wrap">
       <span class="img-placeholder">${CONFIG.imgPlaceholder}</span>

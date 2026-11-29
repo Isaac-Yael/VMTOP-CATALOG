@@ -28,9 +28,12 @@ JSON_PATH = os.path.join(RAIZ, 'productos.json')
 IMG_DIR = os.path.join(RAIZ, 'img')
 MAS_VENDIDOS_PATH = os.path.join(RAIZ, 'data', 'mas-vendidos.txt')
 MAS_VENDIDOS = 'Los más vendidos'
+DESTACADOS_PATH = os.path.join(RAIZ, 'data', 'destacados.txt')
+DESTACADOS = 'Destacados'
 
 # Orden en que aparecen en la página y en el PDF
 CATEGORIAS = [
+    DESTACADOS,        # lista de data/destacados.txt (llevan badge "Destacado")
     MAS_VENDIDOS,      # lista de data/mas-vendidos.txt
     'Navidad',
     'Entretenimiento',
@@ -99,6 +102,7 @@ REGLAS = {
     'power banks': 'Cargadores y cables',
     '1hora / cables': 'Cargadores y cables',
     'computo': 'Celulares y tecnología',
+    'electronica': 'Celulares y tecnología',
     'memorias': 'Celulares y tecnología',
     'smartwatch': 'Celulares y tecnología',
     'soportes para celular': 'Celulares y tecnología',
@@ -216,18 +220,31 @@ def main():
     if os.path.exists(MAS_VENDIDOS_PATH):
         with open(MAS_VENDIDOS_PATH, encoding='utf-8-sig') as f:
             top = [l.strip().upper() for l in f if l.strip() and not l.strip().startswith('#')]
+    def leer_lista(ruta):
+        if not os.path.exists(ruta):
+            return []
+        with open(ruta, encoding='utf-8-sig') as f:
+            return [l.strip().upper() for l in f if l.strip() and not l.strip().startswith('#')]
+
+    dest = leer_lista(DESTACADOS_PATH)
+    pos_dest = {s: i for i, s in enumerate(dest)}
     pos_top = {s: i for i, s in enumerate(top)}
     for p in productos:
-        if p['sku'].strip().upper() in pos_top:
+        k = p['sku'].strip().upper()
+        if k in pos_dest:
+            p['categoria'] = DESTACADOS
+            p['destacado'] = True
+        elif k in pos_top:
             p['categoria'] = MAS_VENDIDOS
+    pos_top = {**pos_top, **pos_dest}
 
     orden = {c: i for i, c in enumerate(CATEGORIAS)}
     productos = [p for _, p in sorted(enumerate(productos),
                                       key=lambda ip: (orden.get(ip[1]['categoria'], len(orden)),
                                                       pos_top.get(ip[1]['sku'].strip().upper(), 0), ip[0]))]
-    no_encontrados = [s for s in top if s not in {p['sku'].strip().upper() for p in productos}]
+    no_encontrados = [s for s in top + dest if s not in {p['sku'].strip().upper() for p in productos}]
     if no_encontrados:
-        print('⚠ Más vendidos que no están en el CSV: ' + ', '.join(no_encontrados))
+        print('⚠ Destacados / más vendidos que no están en el CSV: ' + ', '.join(no_encontrados))
 
     with open(JSON_PATH, 'w', encoding='utf-8') as f:
         json.dump(productos, f, ensure_ascii=False, indent=2)

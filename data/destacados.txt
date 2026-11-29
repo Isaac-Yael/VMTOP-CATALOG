@@ -1,0 +1,14 @@
+# DESTACADOS — aparecen hasta arriba de la página, con el badge "Destacado".
+# Una clave (SKU) por renglón, en el orden en que quieres que salgan.
+# Los renglones que empiezan con # se ignoran.
+K77
+K78
+K79
+K80
+K88
+NEWK88
+K95
+K96
+K97
+NEWK99
+K100
