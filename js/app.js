@@ -124,6 +124,14 @@ async function loadData() {
     STATE.all = iEnt >= 0
       ? [...vmtop.slice(0, iEnt), ...straven, ...vmtop.slice(iEnt)]
       : [...vmtop, ...straven];
+    // Sección "Liquidación" justo después de Navidad (copias; los productos siguen en su categoría)
+    const liqs = vmtop.filter(p => p.liquidacion && p.precio_liquidacion)
+                      .map(p => ({ ...p, categoria: LIQ_CATEGORIA, _liqDup: true }));
+    if (liqs.length) {
+      let iNav = -1;
+      STATE.all.forEach((p, i) => { if (p.categoria === 'Navidad') iNav = i; });
+      STATE.all.splice(iNav + 1, 0, ...liqs);
+    }
     init();
   } catch (e) {
     DOM.grid.innerHTML = `<p style="color:#f87171;padding:32px">
@@ -167,6 +175,7 @@ const isStraven = (p) => p && p.tienda === 'straven';
 
 /* Liquidación: precio único (sin mayoreo/distribuidor/caja ni descuentos adicionales) */
 const LIQ_PRECIOS = {};
+const LIQ_CATEGORIA = '🔥 Liquidación';
 const liqPrice = (p) => {
   if (!p) return 0;
   const v = parseFloat(p.precio_liquidacion) || LIQ_PRECIOS[String(p.sku || '').toUpperCase()] || 0;
@@ -358,6 +367,8 @@ function applyFilters() {
     const pcaja = isStraven(p) ? parsePrice(p.precio_pieza ?? p.precio_publico)
                                : parsePrice(getField(p, 'precio_caja', 'PrecioCaja', 'Precio Caja'));
 
+    // Las copias de la sección Liquidación solo se ven en esa sección o en la vista general sin búsqueda
+    if (p._liqDup && cat !== LIQ_CATEGORIA && (cat || q || STATE.sort !== 'default')) return false;
     const matchQ    = !q || sku.includes(q) || name.includes(q);
     const matchCat  = !cat || pcat === cat;
     const matchPMin = STATE.priceMin === null || pcaja >= STATE.priceMin;
@@ -478,13 +489,9 @@ function createCard(p) {
       <span class="card-name">${escHtml(name)}</span>
       <span class="card-category">${escHtml(cat)}</span>
       ${str ? `<div class="card-prices">${stravenPricesHtml(p)}</div>` : liq ? `<div class="card-prices">
-        <div class="price-row public">
-          <span class="price-label">Público</span>
-          <span class="price-value">${fmtShort(pPub)}</span>
-        </div>
         <div class="price-row liq">
           <span class="price-label">Liquidación</span>
-          <span class="price-value"><del class="liq-antes">${fmtShort(pMay)}</del> ${fmtShort(liqPrice(p))}</span>
+          <span class="price-value">${fmtShort(liqPrice(p))}</span>
         </div>
         <div class="liq-nota">Precio único por pieza · sin descuentos adicionales</div>
       </div>` : `<div class="card-prices">
@@ -599,13 +606,9 @@ function showModal(p) {
         ${(desc && !liq) ? `<div><span class="discount-badge" style="position:static;display:inline-block">Descuento ${escHtml(String(desc))}%</span></div>` : ''}
         ${liq ? `<div><span class="liq-badge" style="position:static;display:inline-block">🔥 Liquidación</span></div>` : ''}
         ${str ? `<div class="modal-prices">${stravenPricesHtml(p, true)}</div>${strNote}` : liq ? `<div class="modal-prices">
-          <div class="modal-price-row public">
-            <span class="price-label">Precio Público</span>
-            <span class="price-value" style="color:var(--clr-text)">${fmt(pPub)}</span>
-          </div>
           <div class="modal-price-row liq">
             <span class="price-label">Precio Liquidación</span>
-            <span class="price-value"><del class="liq-antes">${fmt(pMay)}</del> ${fmt(liqPrice(p))}</span>
+            <span class="price-value">${fmt(liqPrice(p))}</span>
           </div>
           <div class="liq-note">🔥 Producto en liquidación: precio único por pieza en cualquier cantidad. No aplican precio distribuidor, precio caja, 3% pagando en efectivo ni otras promociones.</div>
         </div>` : `<div class="modal-prices">
@@ -1198,7 +1201,7 @@ function openQtyPopup(p) {
       <span class="qty-popup-name">${escHtml(name)}</span>
       <span class="qty-popup-price">${isStraven(p)
         ? (p.paquete ? (baseP.opciones ? 'Elige el paquete:' : `${fmtShort(p.precio_paquete)} / paquete`) : `${fmtShort(p.precio_publico)} / pza · descuento por docena`)
-        : isLiq(p) ? `<del class="liq-antes">${fmtShort(pMay)}</del> ${fmtShort(liqPrice(p))} / pza · 🔥 Liquidación`
+        : isLiq(p) ? `${fmtShort(liqPrice(p))} / pza · 🔥 Liquidación`
         : (BF_ACTIVE ? `<del class="bf-antes">${fmtShort(pMay)}</del> ${fmtShort(bfPrice(pMay))} / pza · Buen Fin` : `${fmtShort(pMay)} / pza`)}</span>
       ${stockBadge}
     </div>

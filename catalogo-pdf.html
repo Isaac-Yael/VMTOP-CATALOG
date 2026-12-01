@@ -224,9 +224,17 @@
     padding: 2.4pt 5pt 2pt 3.6pt; border-radius: 6pt;
   }
   .card .liq-badge svg { width: 6pt; height: 6pt; }
-  .card .distribuidor.liq { background: linear-gradient(90deg, #f97316, #dc2626); }
-  .card .distribuidor.liq .lbl { font-weight: 800; }
+  .card .liqbox {
+    position: absolute; left: 4.9pt; right: 4.9pt; top: 138pt; height: 33pt;
+    border-radius: 6pt; background: linear-gradient(90deg, #f97316, #dc2626); color: #fff;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center;
+  }
+  .card .liqbox .lbl { font-weight: 800; font-size: 5.6pt; line-height: 6pt; letter-spacing: .6pt; }
+  .card .liqbox .precio { font-weight: 800; font-size: 15pt; line-height: 16pt; letter-spacing: -.2pt; }
+  .card .liqbox .min { font-weight: 500; font-size: 3.6pt; line-height: 4.4pt; }
   .card .pie.liq { background: #dc2626; }
+  .card.liq::before { background-image: url('pdf/sombra-roja.png'); }
+  .page[data-cat="Liquidación"] .cat-head b { background: linear-gradient(90deg, #f97316, #dc2626); }
 </style>
 </head>
 <body>
@@ -251,18 +259,13 @@
       : '<span>Sin imagen</span>';
     const liq = Number(p.precio_liquidacion) > 0;
     if (liq) return `
-      <div class="card">
+      <div class="card liq">
         <div class="foto">${foto}</div>
         <div class="liq-badge"><svg viewBox="0 0 24 24"><path fill="#fde047" d="M13.5 1.5s1 3.4-1.6 6.6C9.6 10.9 7 13 7 16.6 7 20 9.6 22.5 12.4 22.5 15.6 22.5 18 20 18 16.8c0-2.6-1.4-4.3-2.3-5.3.1 1.6-.5 3-1.6 3.6.6-3.3-.2-6.2-.6-13.6z"/></svg>LIQUIDACIÓN</div>
         <div class="sku">${esc(p.sku)}</div>
         ${cat ? `<div class="cat${cat.length > 34 ? ' larga' : ''}">${esc(cat)}</div>` : ''}
         <div class="nombre"><span>${esc(p.nombre)}</span></div>
-        <div class="fila publico"><span class="tachado">Público</span><i class="linea"></i><span class="precio tachado">${money(p.precio_publico)}</span></div>
-        <div class="fila mayoreo"><span class="tachado">Mayoreo</span><i class="linea"></i><span class="precio tachado">${money(p.precio_mayoreo)}</span></div>
-        <div class="distribuidor liq">
-          <span class="lbl">Liquidación</span><span class="min">Precio único por pieza</span>
-          <i class="linea"></i><span class="precio">${money(p.precio_liquidacion)}</span>
-        </div>
+        <div class="liqbox"><span class="lbl">LIQUIDACIÓN</span><span class="precio">${money(p.precio_liquidacion)}</span><span class="min">Precio único por pieza</span></div>
         <div class="franja"></div>
         <div class="pie liq">Sin descuentos ni promociones adicionales</div>
       </div>`;
@@ -300,6 +303,17 @@
       .filter(p => p && p.sku);
     // Mismo orden que productos.json (igual que la página y el catálogo de InDesign).
     // ?orden=sku → alfabético por clave.
+    // ?solo=liquidacion → solo los productos en liquidación (sin portada: agrega &portada=0)
+    if (qs.get('solo') === 'liquidacion') {
+      const solo = productos.filter(p => Number(p.precio_liquidacion) > 0).map(p => ({ ...p, _grupo: 'Liquidación' }));
+      productos.length = 0; productos.push(...solo);
+    } else if (qs.get('liquidacion') !== '0') {
+      // Sección "Liquidación" después de Navidad (los productos siguen también en su categoría)
+      const liqs = productos.filter(p => Number(p.precio_liquidacion) > 0).map(p => ({ ...p, _grupo: 'Liquidación' }));
+      let iNav = -1;
+      productos.forEach((p, i) => { if ((p.categoria || '').trim() === 'Navidad') iNav = i; });
+      if (liqs.length) productos.splice(iNav + 1, 0, ...liqs);
+    }
     if (qs.get('orden') === 'sku') productos.sort((a, b) => a.sku.toUpperCase().localeCompare(b.sku.toUpperCase(), 'es'));
 
     const out = [];
@@ -316,7 +330,7 @@
     } else {
       const grupos = [];
       productos.forEach(p => {
-        const c = (p.categoria || 'Otros').trim();
+        const c = p._grupo || (p.categoria || 'Otros').trim();
         if (!grupos.length || grupos[grupos.length - 1].cat !== c) grupos.push({ cat: c, items: [] });
         grupos[grupos.length - 1].items.push(p);
       });
