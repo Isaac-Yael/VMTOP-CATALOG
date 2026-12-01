@@ -17,6 +17,7 @@ La categoría original del CSV se conserva en el campo "categoria_origen".
 Para cambiar dónde cae un producto, ajusta REGLAS o PALABRAS_CLAVE.
 """
 import csv
+import math
 import json
 import os
 import re
@@ -30,6 +31,8 @@ MAS_VENDIDOS_PATH = os.path.join(RAIZ, 'data', 'mas-vendidos.txt')
 MAS_VENDIDOS = 'Los más vendidos'
 DESTACADOS_PATH = os.path.join(RAIZ, 'data', 'destacados.txt')
 DESTACADOS = 'Destacados'
+# Liquidación: SKU,Precio (precio único; los centavos se redondean hacia arriba)
+LIQUIDACION_PATH = os.path.join(RAIZ, 'data', 'liquidacion.csv')
 
 # Orden en que aparecen en la página y en el PDF
 CATEGORIAS = [
@@ -214,6 +217,26 @@ def main():
                 'inventario': entero(inv, -1) if inv else -1,
             })
 
+    # Liquidación: precio único, sin descuentos ni promociones adicionales
+    liq = {}
+    if os.path.exists(LIQUIDACION_PATH):
+        with open(LIQUIDACION_PATH, newline='', encoding='utf-8-sig') as f:
+            for row in csv.reader(f):
+                if len(row) < 2 or not row[0].strip() or row[0].strip().startswith('#'):
+                    continue
+                precio = limpiar_precio(row[1])
+                if precio > 0:
+                    liq[row[0].strip().upper()] = math.ceil(round(precio, 2))
+    for p in productos:
+        k = p['sku'].strip().upper()
+        if k in liq:
+            p['liquidacion'] = True
+            p['precio_liquidacion'] = float(liq[k])
+            p['descuento'] = 0.0
+    faltan_liq = [s for s in liq if s not in {p['sku'].strip().upper() for p in productos}]
+    if faltan_liq:
+        print('⚠ Liquidación que no está en el CSV: ' + ', '.join(faltan_liq))
+
     # Los más vendidos: se pasan a su propia categoría, al inicio,
     # en el orden de data/mas-vendidos.txt
     top = []
@@ -253,6 +276,8 @@ def main():
     for p in productos:
         conteo[p['categoria']] = conteo.get(p['categoria'], 0) + 1
     print(f'✅ {len(productos)} productos exportados a productos.json')
+    if liq:
+        print(f'   🔥 {sum(1 for p in productos if p.get("liquidacion"))} en liquidación')
     for c in CATEGORIAS:
         if c in conteo:
             print(f'   {conteo[c]:5d}  {c}')

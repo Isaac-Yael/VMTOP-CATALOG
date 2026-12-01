@@ -214,6 +214,19 @@
     background: var(--azul); color: #fff; border-radius: 0 0 6pt 6pt;
     font-weight: 600; font-size: 3.05pt; line-height: 5.6pt; text-align: center;
   }
+
+  /* ---------- Liquidación ---------- */
+  .card .liq-badge {
+    position: absolute; left: 4pt; top: 4pt; z-index: 2;
+    display: flex; align-items: center; gap: 1.6pt;
+    background: linear-gradient(135deg, #f97316, #dc2626); color: #fff;
+    font-weight: 800; font-size: 5.6pt; line-height: 1; letter-spacing: .3pt;
+    padding: 2.4pt 5pt 2pt 3.6pt; border-radius: 6pt;
+  }
+  .card .liq-badge svg { width: 6pt; height: 6pt; }
+  .card .distribuidor.liq { background: linear-gradient(90deg, #f97316, #dc2626); }
+  .card .distribuidor.liq .lbl { font-weight: 800; }
+  .card .pie.liq { background: #dc2626; }
 </style>
 </head>
 <body>
@@ -236,6 +249,23 @@
     const foto = p.imagen
       ? `<img src="${IMG}${encodeURI(p.imagen)}" alt="" onerror="this.parentNode.classList.add('vacia');this.outerHTML='<span>Sin imagen</span>'">`
       : '<span>Sin imagen</span>';
+    const liq = Number(p.precio_liquidacion) > 0;
+    if (liq) return `
+      <div class="card">
+        <div class="foto">${foto}</div>
+        <div class="liq-badge"><svg viewBox="0 0 24 24"><path fill="#fde047" d="M13.5 1.5s1 3.4-1.6 6.6C9.6 10.9 7 13 7 16.6 7 20 9.6 22.5 12.4 22.5 15.6 22.5 18 20 18 16.8c0-2.6-1.4-4.3-2.3-5.3.1 1.6-.5 3-1.6 3.6.6-3.3-.2-6.2-.6-13.6z"/></svg>LIQUIDACIÓN</div>
+        <div class="sku">${esc(p.sku)}</div>
+        ${cat ? `<div class="cat${cat.length > 34 ? ' larga' : ''}">${esc(cat)}</div>` : ''}
+        <div class="nombre"><span>${esc(p.nombre)}</span></div>
+        <div class="fila publico"><span class="tachado">Público</span><i class="linea"></i><span class="precio tachado">${money(p.precio_publico)}</span></div>
+        <div class="fila mayoreo"><span class="tachado">Mayoreo</span><i class="linea"></i><span class="precio tachado">${money(p.precio_mayoreo)}</span></div>
+        <div class="distribuidor liq">
+          <span class="lbl">Liquidación</span><span class="min">Precio único por pieza</span>
+          <i class="linea"></i><span class="precio">${money(p.precio_liquidacion)}</span>
+        </div>
+        <div class="franja"></div>
+        <div class="pie liq">Sin descuentos ni promociones adicionales</div>
+      </div>`;
     return `
       <div class="card">
         <div class="foto">${foto}</div>

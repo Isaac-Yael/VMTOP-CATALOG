@@ -120,6 +120,7 @@ async function loadData() {
     // productos.json ya viene ordenado por categoría (Navidad primero).
     // Los juguetes Straven van al inicio de la categoría Entretenimiento.
     const iEnt = vmtop.findIndex(p => p.categoria === STRAVEN_CATEGORIA);
+    vmtop.forEach(p => { if (p.liquidacion && p.precio_liquidacion) LIQ_PRECIOS[String(p.sku).toUpperCase()] = parseFloat(p.precio_liquidacion); });
     STATE.all = iEnt >= 0
       ? [...vmtop.slice(0, iEnt), ...straven, ...vmtop.slice(iEnt)]
       : [...vmtop, ...straven];
@@ -163,6 +164,15 @@ async function loadStraven() {
 }
 
 const isStraven = (p) => p && p.tienda === 'straven';
+
+/* Liquidación: precio único (sin mayoreo/distribuidor/caja ni descuentos adicionales) */
+const LIQ_PRECIOS = {};
+const liqPrice = (p) => {
+  if (!p) return 0;
+  const v = parseFloat(p.precio_liquidacion) || LIQ_PRECIOS[String(p.sku || '').toUpperCase()] || 0;
+  return v > 0 ? v : 0;
+};
+const isLiq = (p) => !isStraven(p) && liqPrice(p) > 0;
 
 /* Paquete con opciones (24 / 100 pzas): cada opción entra al carrito como su propio renglón */
 function stravenVariant(p, idx) {
@@ -447,16 +457,18 @@ function createCard(p) {
 
   const str = isStraven(p);
   const card = document.createElement('article');
-  card.className = 'product-card' + (str ? ' product-card--straven' : '');
+  const liq = isLiq(p);
+  card.className = 'product-card' + (str ? ' product-card--straven' : '') + (liq ? ' product-card--liq' : '');
   card.setAttribute('role', 'listitem');
   card.setAttribute('tabindex', '0');
   card.setAttribute('aria-label', name);
 
   card.innerHTML = `
-    ${desc ? `<span class="discount-badge">${escHtml(String(desc))}%</span>` : ''}
+    ${(desc && !liq) ? `<span class="discount-badge">${escHtml(String(desc))}%</span>` : ''}
+    ${liq ? `<span class="liq-badge">🔥 Liquidación</span>` : ''}
     ${str ? `<span class="straven-badge">Straven</span>` : ''}
     ${p.destacado ? `<span class="destacado-badge">⭐ Destacado</span>` : ''}
-    ${(BF_ACTIVE && !str) ? `<span class="bf-badge" aria-label="Buen Fin: ${BUEN_FIN.pct}% de descuento en precio mayoreo"><small>Buen Fin</small><b>-${BUEN_FIN.pct}%</b><small>en mayoreo</small></span>` : ''}
+    ${(BF_ACTIVE && !str && !liq) ? `<span class="bf-badge" aria-label="Buen Fin: ${BUEN_FIN.pct}% de descuento en precio mayoreo"><small>Buen Fin</small><b>-${BUEN_FIN.pct}%</b><small>en mayoreo</small></span>` : ''}
     <div class="card-img-wrap">
       <span class="img-placeholder">${CONFIG.imgPlaceholder}</span>
       ${img ? `<img class="card-img" data-src="img/${escHtml(img)}" alt="${escHtml(name)}" loading="lazy" />` : ''}
@@ -465,7 +477,17 @@ function createCard(p) {
       <span class="card-sku">${escHtml(sku)}${inventario >= 0 ? ` <span class="card-stock${sinStock ? ' card-stock--out' : ''}">— ${sinStock ? 'Sin stock' : `${inventario} disponibles`}</span>` : ''}</span>
       <span class="card-name">${escHtml(name)}</span>
       <span class="card-category">${escHtml(cat)}</span>
-      ${str ? `<div class="card-prices">${stravenPricesHtml(p)}</div>` : `<div class="card-prices">
+      ${str ? `<div class="card-prices">${stravenPricesHtml(p)}</div>` : liq ? `<div class="card-prices">
+        <div class="price-row public">
+          <span class="price-label">Público</span>
+          <span class="price-value">${fmtShort(pPub)}</span>
+        </div>
+        <div class="price-row liq">
+          <span class="price-label">Liquidación</span>
+          <span class="price-value"><del class="liq-antes">${fmtShort(pMay)}</del> ${fmtShort(liqPrice(p))}</span>
+        </div>
+        <div class="liq-nota">Precio único por pieza · sin descuentos adicionales</div>
+      </div>` : `<div class="card-prices">
         <div class="price-row public">
           <span class="price-label">Público</span>
           <span class="price-value">${fmtShort(pPub)}</span>
@@ -559,6 +581,7 @@ function showModal(p) {
   const desc       = getField(p, 'descuento', 'Descuento');
   const inventario = parseInt(getField(p, 'inventario', 'Inventario', 'INVENTARIO') ?? -1);
   const str = isStraven(p);
+  const liq = isLiq(p);
   const strNote = str ? `<div class="straven-note">Producto de <strong>Straven</strong>. Precios de Straven: el descuento por docena se calcula con el total de juguetes Straven del carrito y no se combina con precios de VMTOP. 3% adicional pagando en efectivo. Dudas: WhatsApp Straven ${escHtml(STRAVEN_INFO.whatsapp)}.</div>` : '';
 
   DOM.modalContent.innerHTML = `
@@ -573,8 +596,19 @@ function showModal(p) {
         <div class="modal-sku">SKU: ${escHtml(sku)}</div>
         <div class="modal-name">${escHtml(name)}</div>
         <div class="modal-cat"><span class="card-category">${escHtml(cat)}</span></div>
-        ${desc ? `<div><span class="discount-badge" style="position:static;display:inline-block">Descuento ${escHtml(String(desc))}%</span></div>` : ''}
-        ${str ? `<div class="modal-prices">${stravenPricesHtml(p, true)}</div>${strNote}` : `<div class="modal-prices">
+        ${(desc && !liq) ? `<div><span class="discount-badge" style="position:static;display:inline-block">Descuento ${escHtml(String(desc))}%</span></div>` : ''}
+        ${liq ? `<div><span class="liq-badge" style="position:static;display:inline-block">🔥 Liquidación</span></div>` : ''}
+        ${str ? `<div class="modal-prices">${stravenPricesHtml(p, true)}</div>${strNote}` : liq ? `<div class="modal-prices">
+          <div class="modal-price-row public">
+            <span class="price-label">Precio Público</span>
+            <span class="price-value" style="color:var(--clr-text)">${fmt(pPub)}</span>
+          </div>
+          <div class="modal-price-row liq">
+            <span class="price-label">Precio Liquidación</span>
+            <span class="price-value"><del class="liq-antes">${fmt(pMay)}</del> ${fmt(liqPrice(p))}</span>
+          </div>
+          <div class="liq-note">🔥 Producto en liquidación: precio único por pieza en cualquier cantidad. No aplican precio distribuidor, precio caja, 3% pagando en efectivo ni otras promociones.</div>
+        </div>` : `<div class="modal-prices">
           <div class="modal-price-row public">
             <span class="price-label">Precio Público</span>
             <span class="price-value" style="color:var(--clr-text)">${fmt(pPub)}</span>
@@ -781,7 +815,7 @@ function calcCartPricing() {
 
   // Total a precio mayoreo → determina si aplica distribuidor (solo VMTOP)
   const totalMayoreo = entries.reduce((sum, item) => {
-    return sum + item.qty * parsePrice(item.precio_mayoreo);
+    return sum + item.qty * (isLiq(item) ? liqPrice(item) : parsePrice(item.precio_mayoreo));
   }, 0);
 
   const distActive = totalMayoreo >= DIST_THRESHOLD;
@@ -795,6 +829,12 @@ function calcCartPricing() {
 
     let unitPrice, tier;
 
+    if (isLiq(item)) {
+      unitPrice = liqPrice(item);
+      const lineTotal = unitPrice * item.qty;
+      grandTotal += lineTotal;
+      return { ...item, unitPrice, originalUnitPrice: unitPrice, descuento: 0, tier: 'liq', lineTotal };
+    }
     if (piezas && item.qty >= piezas && pCaja) {
       // precio_caja ya es el precio unitario al comprar caja completa
       unitPrice = pCaja;
@@ -861,7 +901,8 @@ function addToCart(p) {
   } else {
     cart[sku] = { sku, nombre: name, imagen: img, qty: 1,
                   precio_mayoreo: pMay, precio_distribuidor: pDist,
-                  precio_caja: pCaja, piezas_caja: piezas, inventario, descuento };
+                  precio_caja: pCaja, piezas_caja: piezas, inventario, descuento,
+                  ...(isLiq(p) ? { liquidacion: true, precio_liquidacion: liqPrice(p) } : {}) };
   }
   saveCart();
   renderCart();
@@ -905,10 +946,10 @@ function updateCartCount() {
   if (!isEmpty) CART_DOM.count.textContent = formatCartBadge(grandTotal);
 }
 
-const TIER_LABEL = { mayoreo: 'Mayoreo', mayoreo_bf: 'Mayoreo Buen Fin', dist: 'Distribuidor', caja: 'Precio Caja',
+const TIER_LABEL = { liq: '🔥 Liquidación', mayoreo: 'Mayoreo', mayoreo_bf: 'Mayoreo Buen Fin', dist: 'Distribuidor', caja: 'Precio Caja',
   str_pub: 'Straven Público', str_d1: 'Straven 1 docena', str_d2: 'Straven 2 docenas',
   str_d3: 'Straven 3 docenas', str_paq: 'Straven Paquete' };
-const TIER_COLOR = { mayoreo: '#f59e0b', mayoreo_bf: '#ef4444', dist: '#22c55e', caja: '#93c5fd',
+const TIER_COLOR = { liq: '#f97316', mayoreo: '#f59e0b', mayoreo_bf: '#ef4444', dist: '#22c55e', caja: '#93c5fd',
   str_pub: '#c084fc', str_d1: '#c084fc', str_d2: '#c084fc', str_d3: '#c084fc', str_paq: '#c084fc' };
 
 function renderCart() {
@@ -959,6 +1000,14 @@ function renderCart() {
       ? `<span class="tier-badge tier-bf">🔥 Buen Fin · Distribuidor: envío gratis + 5% pagando en efectivo</span>`
       : `<span class="tier-badge tier-bf">🔥 Buen Fin · Mayoreo -${BUEN_FIN.pct}% aplicado · +3% adicional pagando en efectivo</span>`;
     CART_DOM.items.appendChild(bfb);
+  }
+
+  // Banner Liquidación
+  if (vmtopPriced.some(i => i.tier === 'liq')) {
+    const lb = document.createElement('div');
+    lb.className = 'cart-tier-banner';
+    lb.innerHTML = `<span class="tier-badge tier-liq">🔥 Liquidación: precio único por pieza · no aplica 3% en efectivo ni otras promociones</span>`;
+    CART_DOM.items.appendChild(lb);
   }
 
   // Banner Straven (docenas)
@@ -1064,6 +1113,7 @@ function sendWhatsApp() {
   const line = (i) => `• ${i.sku} — ${i.nombre} x${i.qty} (${TIER_LABEL[i.tier]}: ${fmtShort(i.lineTotal)})`;
   const blocks = [];
   if (vmtopPriced.length) blocks.push(`*VMTOP* (precio ${tierName}):\n${vmtopPriced.map(line).join('\n')}\nSubtotal VMTOP: ${fmtShort(vmtopTotal)}`);
+  if (vmtopPriced.some(i => i.tier === 'liq')) blocks.push('🔥 Los productos en Liquidación tienen precio único: no aplica 3% pagando en efectivo ni otras promociones.');
   if (strPriced.length)   blocks.push(`*Juguetes Straven* (precios Straven):\n${strPriced.map(line).join('\n')}\nSubtotal Straven: ${fmtShort(stravenTotal)}`);
 
   const contacto = [email && `Email: ${email}`, phone && `Tel: ${phone}`].filter(Boolean).join(' | ');
@@ -1148,6 +1198,7 @@ function openQtyPopup(p) {
       <span class="qty-popup-name">${escHtml(name)}</span>
       <span class="qty-popup-price">${isStraven(p)
         ? (p.paquete ? (baseP.opciones ? 'Elige el paquete:' : `${fmtShort(p.precio_paquete)} / paquete`) : `${fmtShort(p.precio_publico)} / pza · descuento por docena`)
+        : isLiq(p) ? `<del class="liq-antes">${fmtShort(pMay)}</del> ${fmtShort(liqPrice(p))} / pza · 🔥 Liquidación`
         : (BF_ACTIVE ? `<del class="bf-antes">${fmtShort(pMay)}</del> ${fmtShort(bfPrice(pMay))} / pza · Buen Fin` : `${fmtShort(pMay)} / pza`)}</span>
       ${stockBadge}
     </div>

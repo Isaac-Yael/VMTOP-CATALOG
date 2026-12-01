@@ -260,7 +260,9 @@
     "categoria": "Los más vendidos",
     "categoria_origen": "Juguetes",
     "descuento": 0.0,
-    "inventario": 2603
+    "inventario": 2603,
+    "liquidacion": true,
+    "precio_liquidacion": 18.0
   },
   {
     "sku": "YXJ-1522",
@@ -274,7 +276,9 @@
     "categoria": "Los más vendidos",
     "categoria_origen": "Entretenimiento",
     "descuento": 0.0,
-    "inventario": 1705
+    "inventario": 1705,
+    "liquidacion": true,
+    "precio_liquidacion": 235.0
   },
   {
     "sku": "YXJ-1504",
@@ -288,7 +292,9 @@
     "categoria": "Los más vendidos",
     "categoria_origen": "Entretenimiento",
     "descuento": 0.0,
-    "inventario": 2703
+    "inventario": 2703,
+    "liquidacion": true,
+    "precio_liquidacion": 190.0
   },
   {
     "sku": "A500",
@@ -1842,7 +1848,9 @@
     "categoria": "Entretenimiento",
     "categoria_origen": "Juguetes",
     "descuento": 0.0,
-    "inventario": 1171
+    "inventario": 1171,
+    "liquidacion": true,
+    "precio_liquidacion": 34.0
   },
   {
     "sku": "TY-Q127",
@@ -1870,7 +1878,9 @@
     "categoria": "Entretenimiento",
     "categoria_origen": "Juguetes",
     "descuento": 0.0,
-    "inventario": 333
+    "inventario": 333,
+    "liquidacion": true,
+    "precio_liquidacion": 34.0
   },
   {
     "sku": "TO-1021",
@@ -1968,7 +1978,9 @@
     "categoria": "Entretenimiento",
     "categoria_origen": "Entretenimiento",
     "descuento": 0.0,
-    "inventario": 568
+    "inventario": 568,
+    "liquidacion": true,
+    "precio_liquidacion": 237.0
   },
   {
     "sku": "Y-539",
@@ -1982,7 +1994,9 @@
     "categoria": "Entretenimiento",
     "categoria_origen": "Juguetes",
     "descuento": 0.0,
-    "inventario": 436
+    "inventario": 436,
+    "liquidacion": true,
+    "precio_liquidacion": 32.0
   },
   {
     "sku": "YXJ-1509",
@@ -4054,7 +4068,9 @@
     "categoria": "Audio",
     "categoria_origen": "Renombre / Audífonos / Alámbricos",
     "descuento": 0.0,
-    "inventario": 196
+    "inventario": 196,
+    "liquidacion": true,
+    "precio_liquidacion": 22.0
   },
   {
     "sku": "CH-J2100",
@@ -5160,7 +5176,9 @@
     "categoria": "Audio",
     "categoria_origen": "Renombre",
     "descuento": 0.0,
-    "inventario": 639
+    "inventario": 639,
+    "liquidacion": true,
+    "precio_liquidacion": 49.0
   },
   {
     "sku": "BTS-1953",
@@ -5454,7 +5472,9 @@
     "categoria": "Audio",
     "categoria_origen": "Renombre",
     "descuento": 0.0,
-    "inventario": 401
+    "inventario": 401,
+    "liquidacion": true,
+    "precio_liquidacion": 118.0
   },
   {
     "sku": "DB4",
@@ -5468,7 +5488,9 @@
     "categoria": "Audio",
     "categoria_origen": "Renombre",
     "descuento": 0.0,
-    "inventario": 214
+    "inventario": 214,
+    "liquidacion": true,
+    "precio_liquidacion": 113.0
   },
   {
     "sku": "FM-5118",
@@ -5650,7 +5672,9 @@
     "categoria": "Audio",
     "categoria_origen": "Renombre",
     "descuento": 0.0,
-    "inventario": 194
+    "inventario": 194,
+    "liquidacion": true,
+    "precio_liquidacion": 113.0
   },
   {
     "sku": "PRO70",
@@ -5664,7 +5688,9 @@
     "categoria": "Audio",
     "categoria_origen": "Renombre",
     "descuento": 0.0,
-    "inventario": 217
+    "inventario": 217,
+    "liquidacion": true,
+    "precio_liquidacion": 107.0
   },
   {
     "sku": "RD-248",
@@ -5720,7 +5746,9 @@
     "categoria": "Audio",
     "categoria_origen": "Renombre",
     "descuento": 0.0,
-    "inventario": 287
+    "inventario": 287,
+    "liquidacion": true,
+    "precio_liquidacion": 90.0
   },
   {
     "sku": "SA316T",
@@ -5916,7 +5944,9 @@
     "categoria": "Audio",
     "categoria_origen": "Renombre",
     "descuento": 0.0,
-    "inventario": 183
+    "inventario": 183,
+    "liquidacion": true,
+    "precio_liquidacion": 105.0
   },
   {
     "sku": "T25",
@@ -5930,7 +5960,9 @@
     "categoria": "Audio",
     "categoria_origen": "Renombre",
     "descuento": 0.0,
-    "inventario": 550
+    "inventario": 550,
+    "liquidacion": true,
+    "precio_liquidacion": 97.0
   },
   {
     "sku": "TE-20",
@@ -5944,7 +5976,9 @@
     "categoria": "Audio",
     "categoria_origen": "Renombre",
     "descuento": 0.0,
-    "inventario": 143
+    "inventario": 143,
+    "liquidacion": true,
+    "precio_liquidacion": 252.0
   },
   {
     "sku": "TR-6030",
@@ -6028,7 +6062,9 @@
     "categoria": "Audio",
     "categoria_origen": "Bocinas / 3x2\"",
     "descuento": 0.0,
-    "inventario": 633
+    "inventario": 633,
+    "liquidacion": true,
+    "precio_liquidacion": 95.0
   },
   {
     "sku": "WG-184",
@@ -6098,7 +6134,9 @@
     "categoria": "Audio",
     "categoria_origen": "Diademas",
     "descuento": 0.0,
-    "inventario": 451
+    "inventario": 451,
+    "liquidacion": true,
+    "precio_liquidacion": 114.0
   },
   {
     "sku": "XR-3218",
@@ -6140,7 +6178,9 @@
     "categoria": "Audio",
     "categoria_origen": "Renombre",
     "descuento": 0.0,
-    "inventario": 168
+    "inventario": 168,
+    "liquidacion": true,
+    "precio_liquidacion": 106.0
   },
   {
     "sku": "XY-200",
@@ -6168,7 +6208,9 @@
     "categoria": "Audio",
     "categoria_origen": "Renombre",
     "descuento": 0.0,
-    "inventario": 507
+    "inventario": 507,
+    "liquidacion": true,
+    "precio_liquidacion": 110.0
   },
   {
     "sku": "CAB-019",
@@ -7568,7 +7610,9 @@
     "categoria": "Cargadores y cables",
     "categoria_origen": "Renombre",
     "descuento": 0.0,
-    "inventario": 1159
+    "inventario": 1159,
+    "liquidacion": true,
+    "precio_liquidacion": 12.0
   },
   {
     "sku": "HDM-9404",
@@ -7624,7 +7668,9 @@
     "categoria": "Cargadores y cables",
     "categoria_origen": "Renombre",
     "descuento": 0.0,
-    "inventario": 495
+    "inventario": 495,
+    "liquidacion": true,
+    "precio_liquidacion": 119.0
   },
   {
     "sku": "PL-19",
@@ -7652,7 +7698,9 @@
     "categoria": "Cargadores y cables",
     "categoria_origen": "Renombre",
     "descuento": 0.0,
-    "inventario": 306
+    "inventario": 306,
+    "liquidacion": true,
+    "precio_liquidacion": 60.0
   },
   {
     "sku": "SAMSUNG COMBO 65W",
@@ -7722,7 +7770,9 @@
     "categoria": "Cargadores y cables",
     "categoria_origen": "Power Banks",
     "descuento": 0.0,
-    "inventario": 189
+    "inventario": 189,
+    "liquidacion": true,
+    "precio_liquidacion": 118.0
   },
   {
     "sku": "COMBO 15 PM TC 35W",
@@ -8562,7 +8612,9 @@
     "categoria": "Celulares y tecnología",
     "categoria_origen": "Smartwatch / Infantiles",
     "descuento": 0.0,
-    "inventario": 390
+    "inventario": 390,
+    "liquidacion": true,
+    "precio_liquidacion": 12.0
   },
   {
     "sku": "GTS-C927",
@@ -8618,7 +8670,9 @@
     "categoria": "Celulares y tecnología",
     "categoria_origen": "Memorias / USB",
     "descuento": 0.0,
-    "inventario": 127
+    "inventario": 127,
+    "liquidacion": true,
+    "precio_liquidacion": 93.0
   },
   {
     "sku": "KC-U2L128-7LB",
@@ -8702,7 +8756,9 @@
     "categoria": "Celulares y tecnología",
     "categoria_origen": "1HORA",
     "descuento": 0.0,
-    "inventario": 284
+    "inventario": 284,
+    "liquidacion": true,
+    "precio_liquidacion": 16.0
   },
   {
     "sku": "SDCS2512GB",
@@ -10256,7 +10312,9 @@
     "categoria": "Iluminación",
     "categoria_origen": "Iluminación",
     "descuento": 0.0,
-    "inventario": 908
+    "inventario": 908,
+    "liquidacion": true,
+    "precio_liquidacion": 22.0
   },
   {
     "sku": "VIL-0014",
@@ -11740,7 +11798,9 @@
     "categoria": "Cocina",
     "categoria_origen": "Hogar / Cocina",
     "descuento": 0.0,
-    "inventario": 675
+    "inventario": 675,
+    "liquidacion": true,
+    "precio_liquidacion": 29.0
   },
   {
     "sku": "BWB-1715",
@@ -11936,7 +11996,9 @@
     "categoria": "Ventiladores",
     "categoria_origen": "Ventiladores",
     "descuento": 0.0,
-    "inventario": 456
+    "inventario": 456,
+    "liquidacion": true,
+    "precio_liquidacion": 53.0
   },
   {
     "sku": "FS-0227",
@@ -11978,7 +12040,9 @@
     "categoria": "Ventiladores",
     "categoria_origen": "Ventiladores",
     "descuento": 0.0,
-    "inventario": 154
+    "inventario": 154,
+    "liquidacion": true,
+    "precio_liquidacion": 22.0
   },
   {
     "sku": "FS-1123",
@@ -11992,7 +12056,9 @@
     "categoria": "Ventiladores",
     "categoria_origen": "Ventiladores",
     "descuento": 0.0,
-    "inventario": 185
+    "inventario": 185,
+    "liquidacion": true,
+    "precio_liquidacion": 49.0
   },
   {
     "sku": "FS-4013",
@@ -12006,7 +12072,9 @@
     "categoria": "Ventiladores",
     "categoria_origen": "Ventiladores",
     "descuento": 0.0,
-    "inventario": 641
+    "inventario": 641,
+    "liquidacion": true,
+    "precio_liquidacion": 26.0
   },
   {
     "sku": "FS-4407",
@@ -12034,7 +12102,9 @@
     "categoria": "Ventiladores",
     "categoria_origen": "Ventiladores",
     "descuento": 0.0,
-    "inventario": 507
+    "inventario": 507,
+    "liquidacion": true,
+    "precio_liquidacion": 70.0
   },
   {
     "sku": "BH-2107",
@@ -14722,7 +14792,9 @@
     "categoria": "Ferretería",
     "categoria_origen": "Temporada",
     "descuento": 0.0,
-    "inventario": 435
+    "inventario": 435,
+    "liquidacion": true,
+    "precio_liquidacion": 3.0
   },
   {
     "sku": "GJ-306-3M",
@@ -14792,7 +14864,9 @@
     "categoria": "Otros",
     "categoria_origen": "Todo",
     "descuento": 0.0,
-    "inventario": 176
+    "inventario": 176,
+    "liquidacion": true,
+    "precio_liquidacion": 65.0
   },
   {
     "sku": "IDC-23A",
@@ -14946,7 +15020,9 @@
     "categoria": "Otros",
     "categoria_origen": "Temporada",
     "descuento": 0.0,
-    "inventario": 396
+    "inventario": 396,
+    "liquidacion": true,
+    "precio_liquidacion": 10.0
   },
   {
     "sku": "XQ-257",
