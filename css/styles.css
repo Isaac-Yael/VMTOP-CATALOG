@@ -1836,3 +1836,138 @@ body {
 .tier-liq { background: rgba(249, 115, 22, .15); color: #fb923c; }
 .product-card--liq { box-shadow: 0 6px 22px rgba(220, 38, 38, .45), 0 0 0 1px rgba(239, 68, 68, .35); }
 .product-card--liq:hover { box-shadow: 0 10px 30px rgba(220, 38, 38, .6), 0 0 0 1px rgba(239, 68, 68, .55); border-color: rgba(239, 68, 68, .6); }
+
+/* ================================================================
+   TEMA VMTOP (Spike Day 12·12): Poppins, azul/rojo/amarillo/verde,
+   tarjetas blancas con sombra sólida. Va al final para sobreescribir.
+   ================================================================ */
+:root {
+  --vm-azul: #0B6BEF; --vm-azul-d: #0846a3; --vm-noche: #0B1827; --vm-rojo: #E8261C; --vm-rojo-d: #8f130c;
+  --vm-amarillo: #F7C824; --vm-amarillo-d: #b08900; --vm-verde: #3DBA4E; --vm-verde-d: #1f7a2d;
+  --font-sans: 'Poppins', system-ui, -apple-system, sans-serif;
+  --clr-accent: var(--vm-amarillo);
+  --clr-accent2: var(--vm-azul);
+  --vm-franja: linear-gradient(90deg, var(--vm-azul) 0 25%, var(--vm-rojo) 25% 50%, var(--vm-amarillo) 50% 75%, var(--vm-verde) 75%);
+}
+body {
+  background-color: var(--vm-noche);
+  background-image:
+    radial-gradient(rgba(255,255,255,.06) 1.5px, transparent 2px),
+    radial-gradient(120% 60% at 50% 0%, #154a9e 0%, #0d2550 45%, var(--vm-noche) 85%);
+  background-size: 22px 22px, 100% 100vh;
+  background-attachment: fixed, fixed;
+  background-repeat: repeat, no-repeat;
+}
+
+/* Header */
+.site-header { background: var(--vm-noche); border-bottom: 0; }
+.site-header::after { content: ''; position: absolute; left: 0; right: 0; bottom: -4px; height: 4px; background: var(--vm-franja); }
+.search-input { border-radius: 999px !important; font-family: var(--font-sans); }
+.btn-how-to-buy { border-radius: 999px; font-weight: 700; }
+.btn-pdf {
+  background: var(--vm-amarillo); color: var(--vm-noche); border-radius: 999px; font-weight: 800;
+  box-shadow: 0 3px 0 var(--vm-amarillo-d); text-decoration: none;
+}
+.btn-pdf:hover { background: #ffd84a; }
+.cart-btn { border-radius: 999px; }
+.cart-count { background: var(--vm-rojo); }
+
+/* Sidebar */
+.sidebar { border-radius: 20px; background: rgba(11,24,39,.78); border: 1px solid rgba(255,255,255,.08); backdrop-filter: blur(6px); }
+.sidebar-title, .price-filter-title { font-weight: 800; letter-spacing: .08em; }
+.category-item { border-radius: 999px; font-weight: 600; }
+.category-item.active { background: var(--vm-amarillo); color: var(--vm-noche); font-weight: 800; }
+.category-item.active .category-count { background: var(--vm-noche); color: var(--vm-amarillo); }
+.price-range-fill { background: var(--vm-amarillo); }
+
+/* Banner */
+.banner-slider { border-radius: 22px; box-shadow: 0 10px 0 rgba(0,0,0,.28); }
+.banner-dot.active { background: var(--vm-amarillo); }
+
+/* Chips de filtro */
+.filter-chip { background: var(--vm-amarillo); color: var(--vm-noche); border: 0; font-weight: 700; border-radius: 999px; }
+.filter-chip button { color: var(--vm-noche); }
+
+/* ─── Tarjetas de producto ─── */
+.product-card {
+  background: #fff; border: 0; border-radius: 20px; color: #1c1c1c;
+  box-shadow: 0 8px 0 rgba(0,0,0,.28);
+}
+.product-card:hover { transform: translateY(-4px); box-shadow: 0 12px 0 rgba(0,0,0,.28); border-color: transparent; }
+.card-img-wrap { background: #fff; border-radius: 20px 20px 0 0; }
+.img-placeholder { color: #cbd5e1; }
+.card-body { gap: 5px; padding: 8px 12px 10px; border-top: 1px solid #eef2f7; }
+.card-sku { font-family: var(--font-sans); font-weight: 800; color: var(--vm-noche); letter-spacing: .02em; }
+.card-stock { font-family: var(--font-sans); color: #64748b; opacity: 1; }
+.card-name { color: #1c1c1c; font-weight: 600; }
+.card-category { background: #e8f0fe; color: var(--vm-azul); border-radius: 999px; font-weight: 700; }
+
+.price-row { border-radius: 8px; padding: 4px 8px; }
+.price-label { color: #475569; font-weight: 600; }
+.price-row.public  { background: #f1f5f9; }
+.price-row.public  .price-value { color: #94a3b8; }
+.price-row.mayoreo { background: var(--vm-rojo); }
+.price-row.mayoreo .price-label, .price-row.mayoreo .price-value { color: #fff; }
+.price-row.mayoreo .price-value { font-weight: 800; }
+.price-row.dist    { background: #e9f8ec; }
+.price-row.dist    .price-value { color: var(--vm-verde-d); }
+.price-row.caja    { background: #fff7d6; }
+.price-row.caja    .price-value { color: #8a6a00; }
+
+.btn-add-cart {
+  background: var(--vm-azul); border-radius: 0 0 20px 20px; font-family: var(--font-sans);
+  font-size: 13px; font-weight: 800; padding: 10px; letter-spacing: .01em;
+}
+.btn-add-cart:hover { background: #1a78ff; }
+.btn-add-cart.added { background: var(--vm-verde); }
+
+/* Badges */
+.destacado-badge { background: var(--vm-amarillo); color: var(--vm-noche); font-weight: 900; border-radius: 999px; box-shadow: 0 3px 0 var(--vm-amarillo-d); }
+.discount-badge { background: var(--vm-rojo); }
+
+/* Liquidación sobre tarjeta blanca */
+.product-card--liq { box-shadow: 0 8px 0 rgba(220,38,38,.55), 0 0 0 2px rgba(239,68,68,.55); }
+.product-card--liq:hover { box-shadow: 0 12px 0 rgba(220,38,38,.6), 0 0 0 2px rgba(239,68,68,.75); }
+.price-row.liq, .modal-price-row.liq { background: linear-gradient(90deg, #f97316, #dc2626); }
+.price-row.liq .price-label, .price-row.liq .price-value,
+.modal-price-row.liq .price-label, .modal-price-row.liq .price-value { color: #fff; }
+.liq-nota { color: #c2410c; }
+
+/* Straven sobre blanco */
+.price-row.str-pub, .price-row.str-doc { background: #f1f5f9; }
+
+/* ─── Detalle del producto ─── */
+.modal-card { background: #fff; color: #1c1c1c; border: 0; border-radius: 26px; box-shadow: 0 14px 0 rgba(0,0,0,.3); }
+.modal-close { background: #f1f5f9; color: var(--vm-noche); }
+.modal-img-wrap { background: #fff; }
+.modal-sku { color: var(--vm-noche); font-weight: 800; font-family: var(--font-sans); }
+.modal-name { color: #1c1c1c; font-weight: 800; }
+.modal-meta { color: #64748b; }
+.modal-price-row { border-radius: 12px; }
+.modal-price-row .price-label { color: #475569; }
+.modal-price-row.public  { background: #f1f5f9; }
+.modal-price-row.public  .price-value { color: var(--vm-noche) !important; }
+.modal-price-row.mayoreo { background: var(--vm-rojo); }
+.modal-price-row.mayoreo .price-label, .modal-price-row.mayoreo .price-value { color: #fff !important; }
+.modal-price-row.dist    { background: #e9f8ec; }
+.modal-price-row.dist    .price-value { color: var(--vm-verde-d) !important; }
+.modal-price-row.caja    { background: #fff7d6; }
+.modal-price-row.caja    .price-value { color: #8a6a00 !important; }
+.modal-qty-wrap { background: #f8fafc; border-color: #e2e8f0; }
+.modal-qty-wrap .qty-popup-input { color: var(--vm-noche); background: transparent; }
+.modal-qty-wrap .qty-popup-btn { background: #e2e8f0; color: var(--vm-noche); }
+.btn-modal-add-cart { background: var(--vm-azul); border-radius: 14px; font-weight: 800; box-shadow: 0 5px 0 var(--vm-azul-d); }
+.btn-add-caja { border-radius: 14px; font-weight: 700; color: #8a6a00; border-color: var(--vm-amarillo); background: #fffbea; }
+.liq-note, .straven-note { color: #9a3412; background: #fff7ed; }
+
+/* ─── Carrito, ventana de cantidad y checkout ─── */
+.btn-whatsapp { background: var(--vm-verde); border-radius: 14px; font-weight: 800; box-shadow: 0 5px 0 var(--vm-verde-d); }
+.btn-whatsapp:hover { background: #46c957; }
+.btn-pay-online { border-radius: 14px; font-weight: 800; }
+.btn-popup-confirm { background: var(--vm-azul); border-radius: 14px; font-weight: 800; box-shadow: 0 4px 0 var(--vm-azul-d); }
+.btn-popup-cancel { border-radius: 14px; }
+.cart-grand-total span:last-child { color: var(--vm-amarillo); }
+.qty-popup, .cart-panel, .checkout-popup { font-family: var(--font-sans); }
+
+/* Botones flotantes */
+.fab-top { background: var(--vm-amarillo); color: var(--vm-noche); }
