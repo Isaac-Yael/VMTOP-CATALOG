@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="robots" content="noindex, nofollow" />
+<title>Registro Spike Day 12-12 · VMTOP</title>
+<link rel="icon" href="img/vmtop_icon.png" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700;800;900&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --azul: #0B6BEF; --noche: #0B1827; --rojo: #E8261C; --amarillo: #F7C824; --verde: #3DBA4E;
+    --texto: #e2e8f0; --muted: #94a3b8;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { height: 100%; overflow: hidden; }
+  body {
+    font-family: Poppins, system-ui, sans-serif; color: var(--texto);
+    background: radial-gradient(120% 70% at 50% 30%, #154a9e 0%, #0d2550 45%, var(--noche) 85%);
+  }
+  .app {
+    height: 100dvh; display: flex; flex-direction: column; align-items: center; justify-content: space-between;
+    padding: max(16px, env(safe-area-inset-top)) 16px max(14px, env(safe-area-inset-bottom));
+    max-width: 480px; margin: 0 auto; position: relative;
+  }
+  .rayas { position: fixed; inset: 0; pointer-events: none; overflow: hidden; z-index: 0; }
+  .rayas i { position: absolute; height: 14px; border-radius: 7px; transform: rotate(-28deg); opacity: .9; }
+  .app > * { position: relative; z-index: 1; }
+  .logo { height: clamp(34px, 6dvh, 52px); }
+  .hero { text-align: center; }
+  .pill {
+    display: inline-block; background: var(--rojo); color: #fff; font-weight: 800; letter-spacing: 2px;
+    font-size: clamp(12px, 1.9dvh, 15px); padding: 6px 18px 5px; border-radius: 30px; box-shadow: 0 4px 0 #8f130c;
+  }
+  h1 {
+    margin-top: clamp(6px, 1.5dvh, 14px); font-weight: 900; line-height: .95; text-transform: uppercase;
+    font-size: clamp(34px, 7.4dvh, 62px); color: var(--amarillo);
+    -webkit-text-stroke: 6px var(--noche); paint-order: stroke fill; text-shadow: 0 6px 0 var(--rojo);
+  }
+  .sub { margin-top: clamp(6px, 1.4dvh, 12px); font-weight: 700; font-size: clamp(15px, 2.6dvh, 21px); line-height: 1.2; }
+  .sub b { color: var(--amarillo); }
+  .cond {
+    margin-top: clamp(6px, 1.2dvh, 10px); font-size: clamp(12px, 1.8dvh, 14px); color: #cbd5e1; line-height: 1.35;
+  }
+  .cond strong { color: #fff; }
+  .card {
+    width: 100%; background: #fff; color: #1c1c1c; border-radius: 22px; padding: clamp(14px, 2.4dvh, 22px) 18px;
+    box-shadow: 0 10px 0 rgba(0,0,0,.25);
+  }
+  label { display: block; font-weight: 700; font-size: 13px; margin-bottom: 4px; color: #334155; }
+  input {
+    width: 100%; font: 600 17px Poppins, sans-serif; color: #0f172a; padding: 11px 14px; border-radius: 12px;
+    border: 2px solid #cbd5e1; background: #f8fafc; outline: none; margin-bottom: clamp(8px, 1.6dvh, 14px);
+  }
+  input:focus { border-color: var(--azul); background: #fff; }
+  button.go {
+    width: 100%; font: 800 18px Poppins, sans-serif; letter-spacing: .5px; color: #fff; border: 0; cursor: pointer;
+    background: var(--verde); padding: 13px; border-radius: 14px; box-shadow: 0 5px 0 #1f7a2d;
+  }
+  button.go:active { transform: translateY(3px); box-shadow: 0 2px 0 #1f7a2d; }
+  button.go:disabled { opacity: .65; }
+  .err { color: var(--rojo); font-weight: 600; font-size: 13px; min-height: 18px; margin-top: 6px; text-align: center; }
+  .priv { font-size: 10.5px; color: #64748b; text-align: center; margin-top: 2px; }
+  .ok { text-align: center; }
+  .ok .check { font-size: clamp(40px, 7dvh, 60px); line-height: 1; }
+  .ok h2 { font-weight: 900; font-size: clamp(22px, 3.6dvh, 28px); line-height: 1.1; margin-top: 6px; }
+  .ok p { font-size: 14px; color: #334155; margin-top: 6px; line-height: 1.35; }
+  .folio {
+    display: inline-block; margin-top: 10px; font-weight: 900; font-size: clamp(26px, 4.6dvh, 36px); letter-spacing: 1px;
+    color: var(--noche); background: var(--amarillo); padding: 4px 20px; border-radius: 12px;
+  }
+  .ok .nota { font-weight: 700; color: var(--rojo); }
+  .otro { margin-top: 10px; background: none; border: 0; color: var(--azul); font: 600 13px Poppins, sans-serif; text-decoration: underline; cursor: pointer; }
+  .foot { text-align: center; font-size: clamp(11px, 1.7dvh, 13px); color: #cbd5e1; line-height: 1.4; }
+  .foot b { color: var(--amarillo); }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<div class="rayas" aria-hidden="true">
+  <i style="background:var(--rojo);width:300px;left:-150px;top:22%"></i>
+  <i style="background:var(--amarillo);width:240px;left:-150px;top:calc(22% + 26px)"></i>
+  <i style="background:var(--verde);width:300px;right:-150px;top:62%"></i>
+  <i style="background:var(--azul);width:240px;right:-150px;top:calc(62% + 26px)"></i>
+</div>
+<main class="app">
+  <img class="logo" src="img/logo.webp" alt="VMTOP" />
+
+  <section class="hero">
+    <span class="pill">SPIKE DAY 12·12</span>
+    <h1>Gran rifa<br>VMTOP</h1>
+    <p class="sub">Registra tu visita y <b>participa en la rifa</b></p>
+    <p class="cond">Participas con una compra de <strong>$1,000 o más</strong> hoy, ya sea de VMTOP, de Straven o combinada.</p>
+  </section>
+
+  <section class="card">
+    <form id="form" novalidate>
+      <label for="nombre">Nombre completo</label>
+      <input id="nombre" name="nombre" autocomplete="name" placeholder="Ej. María López Hernández" maxlength="120" required />
+      <label for="tel">Teléfono (10 dígitos)</label>
+      <input id="tel" name="tel" type="tel" inputmode="numeric" autocomplete="tel-national" placeholder="55 1234 5678" maxlength="14" required />
+      <button class="go" id="btn" type="submit">¡Registrarme!</button>
+      <div class="err" id="err" role="alert"></div>
+      <p class="priv">Usamos tus datos solo para la rifa y para contactarte si ganas.</p>
+    </form>
+
+    <div class="ok" id="ok" hidden>
+      <div class="check">🎉</div>
+      <h2 id="okTitle">¡Ya estás registrado!</h2>
+      <p>Tu número de registro es</p>
+      <div class="folio" id="folio">SD-0000</div>
+      <p class="nota">Haz tu compra de $1,000 o más hoy y muestra este número en caja para entrar a la rifa.</p>
+      <button type="button" class="otro" id="otro">Registrar a otra persona</button>
+    </div>
+  </section>
+
+  <footer class="foot">
+    Arcos de Belén #23, piso 9, bodega 901, Centro, CDMX<br>
+    WhatsApp <b>55 6885 0885</b> · vmtop.com.mx
+  </footer>
+</main>
+
+<script>
+  const API = 'https://script.google.com/macros/s/AKfycbxBTEoV0RR8f9KqcBzA7vdkIkFHJUu_SS8DvbaVv6ekHycifFCHL_IqR2e6vs2AXn0gXQ/exec';
+  const KEY = 'vmtop-spikeday-1212';
+  const $ = (id) => document.getElementById(id);
+
+  function showOk(r) {
+    $('form').hidden = true; $('ok').hidden = false;
+    const first = String(r.nombre || '').split(' ')[0];
+    $('okTitle').textContent = r.repetido ? `¡${first}, ya estabas registrado!` : `¡Listo, ${first}! Ya estás registrado`;
+    $('folio').textContent = r.folio;
+  }
+
+  try { const saved = JSON.parse(localStorage.getItem(KEY) || 'null'); if (saved && saved.folio) showOk(saved); } catch (e) {}
+
+  $('otro').addEventListener('click', () => {
+    try { localStorage.removeItem(KEY); } catch (e) {}
+    $('form').reset(); $('ok').hidden = true; $('form').hidden = false;
+    $('btn').disabled = false; $('btn').textContent = '¡Registrarme!'; $('nombre').focus();
+  });
+
+  $('tel').addEventListener('input', (e) => {
+    const d = e.target.value.replace(/\D/g, '').slice(0, 10);
+    e.target.value = d.replace(/^(\d{2})(\d{0,4})(\d{0,4}).*/, (m, a, b, c) => [a, b, c].filter(Boolean).join(' '));
+  });
+
+  $('form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const nombre = $('nombre').value.replace(/\s+/g, ' ').trim();
+    const telefono = $('tel').value.replace(/\D/g, '');
+    $('err').textContent = '';
+    if (nombre.length < 5 || !nombre.includes(' ')) { $('err').textContent = 'Escribe tu nombre completo (nombre y apellido).'; $('nombre').focus(); return; }
+    if (telefono.length !== 10) { $('err').textContent = 'El teléfono debe tener 10 dígitos.'; $('tel').focus(); return; }
+    $('btn').disabled = true; $('btn').textContent = 'Registrando…';
+    try {
+      const res = await fetch(API, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({ action: 'registro', nombre, telefono }),
+      });
+      const r = await res.json();
+      if (!r.success) throw new Error(r.error || 'No se pudo registrar');
+      try { localStorage.setItem(KEY, JSON.stringify(r)); } catch (e) {}
+      showOk(r);
+    } catch (err) {
+      $('err').textContent = (err && err.message && !/fetch|network|JSON/i.test(err.message)) ? err.message : 'No se pudo registrar. Revisa tu conexión e intenta de nuevo.';
+      $('btn').disabled = false; $('btn').textContent = '¡Registrarme!';
+    }
+  });
+</script>
+</body>
+</html>

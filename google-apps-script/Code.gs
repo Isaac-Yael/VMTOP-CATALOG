@@ -46,6 +46,7 @@ function doPost(e) {
       case 'create':   return json_(createPayPalOrder_(body));
       case 'capture':  return json_(capturePayPalOrder_(body));
       case 'whatsapp': return json_(registerWhatsAppOrder_(body));
+      case 'registro': return json_(registerSpikeDay_(body));
       default:         return json_({ error: 'Acción no válida' });
     }
   } catch (err) {
@@ -183,6 +184,39 @@ function registerWhatsAppOrder_(body) {
   try { notifyOwner_(folio, 'WhatsApp – PENDIENTE', order, null, ''); }
   catch (err) { console.error('No se pudo enviar el correo', err); }
   return { success: true, folio: folio };
+}
+
+/* ─── Registro Spike Day 12-12 (rifa) ───────────────────────────── */
+const SHEET_REGISTRO   = 'Registro Spike Day';
+const HEADERS_REGISTRO = ['Folio', 'Fecha', 'Nombre', 'Teléfono'];
+
+function registerSpikeDay_(body) {
+  const nombre = String(body.nombre || '').replace(/\s+/g, ' ').trim().slice(0, 120);
+  const tel    = String(body.telefono || '').replace(/\D/g, '').slice(-10);
+  if (nombre.length < 5 || nombre.indexOf(' ') < 0) return { error: 'Escribe tu nombre completo' };
+  if (tel.length !== 10) return { error: 'El teléfono debe tener 10 dígitos' };
+
+  const lock = LockService.getScriptLock();
+  lock.waitLock(20000);
+  try {
+    const ss = SpreadsheetApp.getActiveSpreadsheet();
+    const sh = getSheet_(ss, SHEET_REGISTRO, HEADERS_REGISTRO);
+    const n  = sh.getLastRow();
+    if (n > 1) {
+      const rows = sh.getRange(2, 1, n - 1, 4).getValues();
+      for (let i = 0; i < rows.length; i++) {
+        if (String(rows[i][3]).replace(/\D/g, '') === tel) {
+          return { success: true, folio: rows[i][0], nombre: rows[i][2], repetido: true };
+        }
+      }
+    }
+    const folio = 'SD-' + String(n).padStart(4, '0');
+    const fecha = Utilities.formatDate(new Date(), TZ, 'yyyy-MM-dd HH:mm');
+    sh.appendRow([folio, fecha, safeCell_(nombre), "'" + tel]);
+    return { success: true, folio: folio, nombre: nombre };
+  } finally {
+    lock.releaseLock();
+  }
 }
 
 /* ─── Hoja de cálculo ───────────────────────────────────────────── */
