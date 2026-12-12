@@ -58,7 +58,7 @@
     padding: 8px 14px; border-radius: 20px; cursor: pointer;
   }
   .monto { font-weight: 900; font-size: clamp(16px, 2.8dvh, 22px); color: var(--amarillo); white-space: nowrap; }
-  .bar .back, .bar .sp { flex: 0 0 92px; } .bar .sp { height: 1px; }
+  .bar .back { flex: 0 0 auto; } .bar .mute { font-size: 20px; padding: 6px 12px; }
   .wheel-wrap { position: relative; width: min(92vw, 56dvh, 520px); aspect-ratio: 1; }
   .wheel-wrap svg.wheel { width: 100%; height: 100%; display: block; transition: transform 5.2s cubic-bezier(.12,.72,.08,1); }
   .pointer {
@@ -114,7 +114,7 @@
   <div class="bar">
     <button class="back" id="back">← Volver</button>
     <span class="monto" id="monto"></span>
-    <span class="sp"></span>
+    <button class="back mute" id="mute" aria-label="Activar o quitar sonido">🔊</button>
   </div>
   <img class="logo" src="img/logo.webp" alt="VMTOP" />
   <p class="hint" id="hint">Toca la ruleta para girar</p>
@@ -167,6 +167,57 @@ const RULETAS = [
   { id: '6000', monto: 'Compra de $6,000', titulo: '$6,000', color: '#E8261C', icono: '🔥', premios: [] },
   { id: '15000', monto: 'Compra de $15,000', titulo: '$15,000', color: '#F7C824', icono: '👑', premios: [] },
 ];
+
+/* ─── Sonido (Web Audio, sin archivos) ─── */
+let AC = null, master = null;
+let SONIDO = true;
+try { SONIDO = localStorage.getItem('vmtop-ruleta-sonido') !== '0'; } catch (e) {}
+function audio() {
+  if (!AC) {
+    const C = window.AudioContext || window.webkitAudioContext; if (!C) return null;
+    AC = new C(); master = AC.createGain(); master.gain.value = 0.9; master.connect(AC.destination);
+  }
+  if (AC.state === 'suspended') AC.resume();
+  return AC;
+}
+function tono(freq, t0, dur, { type = 'square', vol = 0.18, slide = 0 } = {}) {
+  const ac = audio(); if (!ac || !SONIDO) return;
+  const o = ac.createOscillator(), g = ac.createGain();
+  o.type = type; o.frequency.setValueAtTime(freq, ac.currentTime + t0);
+  if (slide) o.frequency.exponentialRampToValueAtTime(Math.max(40, freq + slide), ac.currentTime + t0 + dur);
+  g.gain.setValueAtTime(0.0001, ac.currentTime + t0);
+  g.gain.exponentialRampToValueAtTime(vol, ac.currentTime + t0 + 0.01);
+  g.gain.exponentialRampToValueAtTime(0.0001, ac.currentTime + t0 + dur);
+  o.connect(g); g.connect(master); o.start(ac.currentTime + t0); o.stop(ac.currentTime + t0 + dur + 0.02);
+}
+const sClick  = () => tono(1500, 0, 0.035, { type: 'triangle', vol: 0.22, slide: -700 });
+const sGanar  = () => { [523, 659, 784, 1047].forEach((f, i) => tono(f, i * 0.11, 0.18, { vol: 0.16 })); tono(1047, 0.46, 0.5, { vol: 0.16 }); tono(1319, 0.46, 0.5, { type: 'triangle', vol: 0.12 }); };
+const sOtra   = () => { tono(660, 0, 0.12, { vol: 0.15 }); tono(880, 0.13, 0.12, { vol: 0.15 }); tono(660, 0.26, 0.12, { vol: 0.15 }); tono(990, 0.39, 0.3, { vol: 0.15 }); };
+const sPerder = () => { tono(392, 0, 0.22, { type: 'sawtooth', vol: 0.1 }); tono(330, 0.22, 0.22, { type: 'sawtooth', vol: 0.1 }); tono(262, 0.44, 0.5, { type: 'sawtooth', vol: 0.1, slide: -60 }); };
+function pintarMute() { $('mute').textContent = SONIDO ? '🔊' : '🔇'; }
+
+/* Clic en cada división que pasa por la flecha mientras gira */
+let tickRaf = 0;
+function seguirTicks() {
+  const w = $('wheel'), n = actual.premios.length, a = 360 / n;
+  let ult = null;
+  cancelAnimationFrame(tickRaf);
+  const paso = () => {
+    const m = getComputedStyle(w).transform;
+    if (m && m !== 'none') {
+      const v = m.match(/matrix\(([^)]+)\)/);
+      if (v) {
+        const [ca, sb] = v[1].split(',').map(Number);
+        const ang = (Math.atan2(sb, ca) * 180 / Math.PI + 360) % 360;
+        const seg = Math.floor(ang / a);
+        if (ult !== null && seg !== ult) sClick();
+        ult = seg;
+      }
+    }
+    if (girando) tickRaf = requestAnimationFrame(paso);
+  };
+  tickRaf = requestAnimationFrame(paso);
+}
 
 const COLORES = ['#E8261C', '#0B6BEF', '#F7C824', '#3DBA4E', '#E8261C', '#0B6BEF', '#F7C824', '#3DBA4E'];
 const NADA = '#1e293b';
@@ -237,6 +288,7 @@ function sortear(premios) {
 }
 
 function girar() {
+  audio();
   if (girando || !actual || $('hub').disabled) return;
   girando = true; $('hub').disabled = true; $('hint').textContent = '¡Girando…!';
   const premios = actual.premios, n = premios.length, a = 360 / n;
@@ -246,13 +298,20 @@ function girar() {
   const base = rot - (rot % 360) + 360 * 6;                  // 6 vueltas completas
   rot = base + ((destino % 360) + 360) % 360;
   $('wheel').style.transform = `rotate(${rot}deg)`;
+  seguirTicks();
   setTimeout(() => { girando = false; resultado(premios[i]); }, 5400);
 }
 $('hub').addEventListener('click', girar);
+$('mute').addEventListener('click', () => {
+  SONIDO = !SONIDO; pintarMute(); if (SONIDO) { audio(); sClick(); }
+  try { localStorage.setItem('vmtop-ruleta-sonido', SONIDO ? '1' : '0'); } catch (e) {}
+});
+pintarMute();
 $('wheel').addEventListener('click', girar);
 
 function resultado(p) {
   const m = $('modal');
+  if (p.tipo === 'premio') sGanar(); else if (p.tipo === 'otra') sOtra(); else sPerder();
   if (p.tipo === 'premio') {
     $('rEmoji').textContent = '🎉'; $('rTitle').textContent = `¡Ganaste ${p.t.replace(/ gratis$/i, '').toLowerCase()} gratis!`;
     $('rText').textContent = 'Muestra esta pantalla en caja para recibir tu premio.';
