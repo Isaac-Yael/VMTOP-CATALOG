@@ -39,10 +39,10 @@ JUGUETES = 'Juguetes'
 
 # Orden en que aparecen en la página y en el PDF
 CATEGORIAS = [
+    JUGUETES,          # data/juguetes.csv (precio único) — hasta arriba
     DESTACADOS,        # lista de data/destacados.txt (llevan badge "Destacado")
     MAS_VENDIDOS,      # lista de data/mas-vendidos.txt
     'Navidad',
-    JUGUETES,          # data/juguetes.csv (precio único)
     'Entretenimiento',
     'Audio',
     'Cargadores y cables',
