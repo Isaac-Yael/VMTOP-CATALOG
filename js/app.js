@@ -12,7 +12,7 @@ const CONFIG = {
   stravenUrl:    'data/straven.json',   // Juguetes Straven (independiente del CSV)
   batchSize:     40,          // productos por lote (infinite scroll)
   debounceMs:    220,         // delay búsqueda
-  imgPlaceholder:'📦',
+  imgPlaceholder:'<span class="sin-foto">📷<small>Foto no disponible</small></span>',
   currency:      'MXN',
   currencyLocale:'es-MX',
 };
@@ -182,6 +182,8 @@ const liqPrice = (p) => {
   return v > 0 ? v : 0;
 };
 const isLiq = (p) => !isStraven(p) && liqPrice(p) > 0;
+/* Precio único (juguetes de data/juguetes.csv): un solo precio en cualquier cantidad */
+const isUnico = (p) => !isStraven(p) && !isLiq(p) && parseFloat(p && p.precio_unico) > 0;
 
 /* Paquete con opciones (24 / 100 pzas): cada opción entra al carrito como su propio renglón */
 function stravenVariant(p, idx) {
@@ -481,7 +483,7 @@ function createCard(p) {
     ${p.destacado ? `<span class="destacado-badge">⭐ Destacado</span>` : ''}
     ${(BF_ACTIVE && !str && !liq) ? `<span class="bf-badge" aria-label="Buen Fin: ${BUEN_FIN.pct}% de descuento en precio mayoreo"><small>Buen Fin</small><b>-${BUEN_FIN.pct}%</b><small>en mayoreo</small></span>` : ''}
     <div class="card-img-wrap">
-      <span class="img-placeholder">${CONFIG.imgPlaceholder}</span>
+      <span class="img-placeholder">${img ? '' : CONFIG.imgPlaceholder}</span>
       ${img ? `<img class="card-img" data-src="img/${escHtml(img)}" alt="${escHtml(name)}" loading="lazy" />` : ''}
     </div>
     <div class="card-body">
@@ -494,6 +496,11 @@ function createCard(p) {
           <span class="price-value">${fmtShort(liqPrice(p))}</span>
         </div>
         <div class="liq-nota">Precio único por pieza · sin descuentos adicionales</div>
+      </div>` : isUnico(p) ? `<div class="card-prices">
+        <div class="price-row mayoreo unico">
+          <span class="price-label">Precio</span>
+          <span class="price-value">${fmtShort(p.precio_unico)}</span>
+        </div>
       </div>` : `<div class="card-prices">
         <div class="price-row public">
           <span class="price-label">Público</span>
@@ -529,7 +536,7 @@ function createCard(p) {
     imgEl.addEventListener('load', revealImg);
     // Imagen ya cacheada: complete es true antes de que load dispare
     if (imgEl.complete && imgEl.naturalWidth) revealImg();
-    imgEl.addEventListener('error', () => { imgEl.style.display = 'none'; });
+    imgEl.addEventListener('error', () => { imgEl.style.display = 'none'; const ph = imgEl.closest('.card-img-wrap').querySelector('.img-placeholder'); if (ph) { ph.innerHTML = CONFIG.imgPlaceholder; ph.style.display = ''; } });
   }
 
   // Botón agregar al carrito
@@ -596,7 +603,7 @@ function showModal(p) {
       <div class="modal-img-wrap">
         ${img
           ? `<img class="modal-img" src="img/${escHtml(img)}" alt="${escHtml(name)}" />`
-          : `<div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;font-size:64px">${CONFIG.imgPlaceholder}</div>`
+          : `<div class="modal-sin-foto" style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;font-size:64px">${CONFIG.imgPlaceholder}</div>`
         }
       </div>
       <div class="modal-info">
@@ -611,6 +618,11 @@ function showModal(p) {
             <span class="price-value">${fmt(liqPrice(p))}</span>
           </div>
           <div class="liq-note">🔥 Producto en liquidación: precio único por pieza en cualquier cantidad. No aplican precio distribuidor, precio caja, 3% pagando en efectivo ni otras promociones.</div>
+        </div>` : isUnico(p) ? `<div class="modal-prices">
+          <div class="modal-price-row mayoreo">
+            <span class="price-label">Precio por pieza</span>
+            <span class="price-value">${fmt(p.precio_unico)}</span>
+          </div>
         </div>` : `<div class="modal-prices">
           <div class="modal-price-row public">
             <span class="price-label">Precio Público</span>
@@ -838,6 +850,12 @@ function calcCartPricing() {
       grandTotal += lineTotal;
       return { ...item, unitPrice, originalUnitPrice: unitPrice, descuento: 0, tier: 'liq', lineTotal };
     }
+    if (isUnico(item)) {
+      unitPrice = parseFloat(item.precio_unico);
+      const lineTotal = unitPrice * item.qty;
+      grandTotal += lineTotal;
+      return { ...item, unitPrice, originalUnitPrice: unitPrice, descuento: 0, tier: 'unico', lineTotal };
+    }
     if (piezas && item.qty >= piezas && pCaja) {
       // precio_caja ya es el precio unitario al comprar caja completa
       unitPrice = pCaja;
@@ -905,7 +923,8 @@ function addToCart(p) {
     cart[sku] = { sku, nombre: name, imagen: img, qty: 1,
                   precio_mayoreo: pMay, precio_distribuidor: pDist,
                   precio_caja: pCaja, piezas_caja: piezas, inventario, descuento,
-                  ...(isLiq(p) ? { liquidacion: true, precio_liquidacion: liqPrice(p) } : {}) };
+                  ...(isLiq(p) ? { liquidacion: true, precio_liquidacion: liqPrice(p) } : {}),
+                  ...(isUnico(p) ? { precio_unico: parseFloat(p.precio_unico) } : {}) };
   }
   saveCart();
   renderCart();
@@ -949,10 +968,10 @@ function updateCartCount() {
   if (!isEmpty) CART_DOM.count.textContent = formatCartBadge(grandTotal);
 }
 
-const TIER_LABEL = { liq: '🔥 Liquidación', mayoreo: 'Mayoreo', mayoreo_bf: 'Mayoreo Buen Fin', dist: 'Distribuidor', caja: 'Precio Caja',
+const TIER_LABEL = { unico: 'Precio', liq: '🔥 Liquidación', mayoreo: 'Mayoreo', mayoreo_bf: 'Mayoreo Buen Fin', dist: 'Distribuidor', caja: 'Precio Caja',
   str_pub: 'Straven Público', str_d1: 'Straven 1 docena', str_d2: 'Straven 2 docenas',
   str_d3: 'Straven 3 docenas', str_paq: 'Straven Paquete' };
-const TIER_COLOR = { liq: '#f97316', mayoreo: '#f59e0b', mayoreo_bf: '#ef4444', dist: '#22c55e', caja: '#93c5fd',
+const TIER_COLOR = { unico: '#0B6BEF', liq: '#f97316', mayoreo: '#f59e0b', mayoreo_bf: '#ef4444', dist: '#22c55e', caja: '#93c5fd',
   str_pub: '#c084fc', str_d1: '#c084fc', str_d2: '#c084fc', str_d3: '#c084fc', str_paq: '#c084fc' };
 
 function renderCart() {
@@ -1029,7 +1048,7 @@ function renderCart() {
     div.className = 'cart-item';
     div.innerHTML = `
       ${item.imagen
-        ? `<img class="cart-item-img" src="img/${escHtml(item.imagen.toLowerCase())}" alt="${escHtml(item.nombre)}" />`
+        ? `<img class="cart-item-img" src="img/${escHtml(item.imagen)}" alt="${escHtml(item.nombre)}" />`
         : `<div class="cart-item-img-placeholder">📦</div>`}
       <div class="cart-item-info">
         <span class="cart-item-sku">${escHtml(item.sku)}</span>
@@ -1202,6 +1221,7 @@ function openQtyPopup(p) {
       <span class="qty-popup-price">${isStraven(p)
         ? (p.paquete ? (baseP.opciones ? 'Elige el paquete:' : `${fmtShort(p.precio_paquete)} / paquete`) : `${fmtShort(p.precio_publico)} / pza · descuento por docena`)
         : isLiq(p) ? `${fmtShort(liqPrice(p))} / pza · 🔥 Liquidación`
+        : isUnico(p) ? `${fmtShort(p.precio_unico)} / pza`
         : (BF_ACTIVE ? `<del class="bf-antes">${fmtShort(pMay)}</del> ${fmtShort(bfPrice(pMay))} / pza · Buen Fin` : `${fmtShort(pMay)} / pza`)}</span>
       ${stockBadge}
     </div>

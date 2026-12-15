@@ -137,7 +137,7 @@
   }
   .card .foto img { width: 100%; height: 100%; object-fit: contain; }
   .card .foto.vacia { background: #f3f4f6; }
-  .card .foto.vacia span { font-size: 5pt; font-weight: 600; color: #9aa0a6; }
+  .card .foto.vacia span { font-size: 7pt; font-weight: 700; color: #9aa0a6; text-transform: uppercase; letter-spacing: .3pt; text-align: center; padding: 0 10pt; }
 
   .card .sku {
     position: absolute; left: 3pt; right: 3pt; top: 111.5pt;
@@ -229,6 +229,7 @@
     border-radius: 6pt; background: linear-gradient(90deg, #f97316, #dc2626); color: #fff;
     display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center;
   }
+  .card .liqbox.unico { background: linear-gradient(90deg, #0B6BEF, #0846a3); }
   .card .liqbox .lbl { font-weight: 800; font-size: 5.6pt; line-height: 6pt; letter-spacing: .6pt; }
   .card .liqbox .precio { font-weight: 800; font-size: 15pt; line-height: 16pt; letter-spacing: -.2pt; }
   .card .liqbox .min { font-weight: 500; font-size: 3.6pt; line-height: 4.4pt; }
@@ -255,12 +256,13 @@
   function tarjeta(p) {
     const cat = (p.categoria || '').trim();
     const foto = p.imagen
-      ? `<img src="${IMG}${encodeURI(p.imagen)}" alt="" onerror="this.parentNode.classList.add('vacia');this.outerHTML='<span>Sin imagen</span>'">`
-      : '<span>Sin imagen</span>';
+      ? `<img src="${IMG}${encodeURI(p.imagen)}" alt="" onerror="this.parentNode.classList.add('vacia');this.outerHTML='<span>Foto no disponible</span>'">`
+      : '<span>Foto no disponible</span>';
+    const fotoCls = p.imagen ? 'foto' : 'foto vacia';
     const liq = Number(p.precio_liquidacion) > 0;
     if (liq) return `
       <div class="card liq">
-        <div class="foto">${foto}</div>
+        <div class="${fotoCls}">${foto}</div>
         <div class="liq-badge"><svg viewBox="0 0 24 24"><path fill="#fde047" d="M13.5 1.5s1 3.4-1.6 6.6C9.6 10.9 7 13 7 16.6 7 20 9.6 22.5 12.4 22.5 15.6 22.5 18 20 18 16.8c0-2.6-1.4-4.3-2.3-5.3.1 1.6-.5 3-1.6 3.6.6-3.3-.2-6.2-.6-13.6z"/></svg>LIQUIDACIÓN</div>
         <div class="sku">${esc(p.sku)}</div>
         ${cat ? `<div class="cat${cat.length > 34 ? ' larga' : ''}">${esc(cat)}</div>` : ''}
@@ -269,9 +271,19 @@
         <div class="franja"></div>
         <div class="pie liq">Sin descuentos ni promociones adicionales</div>
       </div>`;
+    if (Number(p.precio_unico) > 0) return `
+      <div class="card">
+        <div class="${fotoCls}">${foto}</div>
+        <div class="sku">${esc(p.sku)}</div>
+        ${cat ? `<div class="cat${cat.length > 34 ? ' larga' : ''}">${esc(cat)}</div>` : ''}
+        <div class="nombre"><span>${esc(p.nombre)}</span></div>
+        <div class="liqbox unico"><span class="lbl">PRECIO</span><span class="precio">${money(p.precio_unico)}</span><span class="min">Precio por pieza</span></div>
+        <div class="franja"></div>
+        <div class="pie">Mismo precio en cualquier cantidad</div>
+      </div>`;
     return `
       <div class="card">
-        <div class="foto">${foto}</div>
+        <div class="${fotoCls}">${foto}</div>
         <div class="sku">${esc(p.sku)}</div>
         ${cat ? `<div class="cat${cat.length > 34 ? ' larga' : ''}">${esc(cat)}</div>` : ''}
         <div class="nombre"><span>${esc(p.nombre)}</span></div>

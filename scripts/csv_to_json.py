@@ -33,12 +33,16 @@ DESTACADOS_PATH = os.path.join(RAIZ, 'data', 'destacados.txt')
 DESTACADOS = 'Destacados'
 # Liquidación: SKU,Precio (precio único; los centavos se redondean hacia arriba)
 LIQUIDACION_PATH = os.path.join(RAIZ, 'data', 'liquidacion.csv')
+# Juguetes con precio único (no vienen en catalogo.csv): SKU,Nombre,Inventario,Precio
+JUGUETES_PATH = os.path.join(RAIZ, 'data', 'juguetes.csv')
+JUGUETES = 'Juguetes'
 
 # Orden en que aparecen en la página y en el PDF
 CATEGORIAS = [
     DESTACADOS,        # lista de data/destacados.txt (llevan badge "Destacado")
     MAS_VENDIDOS,      # lista de data/mas-vendidos.txt
     'Navidad',
+    JUGUETES,          # data/juguetes.csv (precio único)
     'Entretenimiento',
     'Audio',
     'Cargadores y cables',
@@ -216,6 +220,31 @@ def main():
                 'descuento': limpiar_descuento(row.get('Descuento', row.get('DESCUENTO'))),
                 'inventario': entero(inv, -1) if inv else -1,
             })
+
+    # Juguetes de data/juguetes.csv: un solo precio para cualquier cantidad
+    if os.path.exists(JUGUETES_PATH):
+        ya = {p['sku'].strip().upper() for p in productos}
+        with open(JUGUETES_PATH, newline='', encoding='utf-8-sig') as f:
+            for row in csv.DictReader(f):
+                row = {(k or '').strip(): (v or '').strip() for k, v in row.items()}
+                sku = row.get('SKU', '')
+                precio = limpiar_precio(row.get('Precio'))
+                if not sku or precio <= 0 or sku.upper() in ya:
+                    continue
+                img = ''
+                for b in (sku.lower(), sku.lower().lstrip('#')):
+                    if b in por_base:
+                        img = por_base[b]
+                        break
+                inv = row.get('Inventario', '')
+                productos.append({
+                    'sku': sku, 'nombre': row.get('Nombre', ''), 'imagen': img,
+                    'precio_publico': precio, 'precio_mayoreo': precio,
+                    'precio_distribuidor': precio, 'precio_caja': precio, 'piezas_caja': 0,
+                    'categoria': JUGUETES, 'categoria_origen': 'Juguetes (data/juguetes.csv)',
+                    'descuento': 0.0, 'inventario': entero(inv, -1) if inv else -1,
+                    'precio_unico': precio,
+                })
 
     # Liquidación: precio único, sin descuentos ni promociones adicionales
     liq = {}
