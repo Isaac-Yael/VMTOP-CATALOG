@@ -36,6 +36,10 @@ LIQUIDACION_PATH = os.path.join(RAIZ, 'data', 'liquidacion.csv')
 JUGUETES = 'Juguetes'
 # % de descuento por categoría (vacío = sin promoción)
 PROMOS = {'Navidad': 15, JUGUETES: 10}
+# Excepciones con más descuento (SKU → %). El precio final no cambia: se sube el "Antes".
+ESPECIALES = {'AJ09-39': 50, 'DD2504': 50}   # pizarrones mágicos
+# Excepciones con otro % real sobre precio Mayoreo (SKU → %)
+PROMO_SKU = {'SD-2518': 25}   # paquete 6 esferas 8 cm
 
 # Orden en que aparecen en la página y en el PDF
 CATEGORIAS = [
@@ -231,6 +235,10 @@ def main():
         elif 'tablet infantil' in p['nombre'].lower():   # las tablets infantiles cuentan como juguete
             p['promo'] = PROMOS[JUGUETES]
             p['promo_label'] = JUGUETES
+        k = p['sku'].strip().upper()
+        if k in PROMO_SKU:                                # excepción: otro % sobre Mayoreo
+            p['promo'] = PROMO_SKU[k]
+            p.setdefault('promo_label', p['categoria'])
 
     # Precio único: si Público, Mayoreo, Distribuidor y Caja son iguales, se muestra un solo precio
     for p in productos:
@@ -255,6 +263,24 @@ def main():
             p.pop('promo', None); p.pop('promo_label', None)
             p['precio_liquidacion'] = float(liq[k])
             p['descuento'] = 0.0
+    # Descuentos especiales: se muestra "Antes" inflado y el -% para que el precio final
+    # quede igual al que ya tenía el producto (precio de liquidación o Mayoreo con su promo).
+    for p in productos:
+        k = p['sku'].strip().upper()
+        if k in ESPECIALES:
+            pct = ESPECIALES[k]
+            if p.get('liquidacion'):
+                final = p['precio_liquidacion']
+            elif p.get('promo'):
+                final = round(p['precio_mayoreo'] * (100 - p['promo']) / 100, 2)
+            else:
+                final = p['precio_mayoreo']
+            for x in ('liquidacion', 'precio_liquidacion', 'precio_unico'):
+                p.pop(x, None)
+            p['promo'] = pct
+            p['promo_label'] = JUGUETES
+            p['promo_precio'] = final
+            p['promo_antes'] = round(final * 100 / (100 - pct), 2)
     faltan_liq = [s for s in liq if s not in {p['sku'].strip().upper() for p in productos}]
     if faltan_liq:
         print('⚠ Liquidación que no está en el CSV: ' + ', '.join(faltan_liq))

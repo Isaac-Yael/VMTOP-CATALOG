@@ -1190,8 +1190,10 @@
     "categoria_origen": "Juguetes",
     "descuento": 0.0,
     "inventario": 33,
-    "promo": 10,
-    "promo_label": "Juguetes"
+    "promo": 50,
+    "promo_label": "Juguetes",
+    "promo_precio": 25.2,
+    "promo_antes": 50.4
   },
   {
     "sku": "WJ-1326",
@@ -1813,8 +1815,10 @@
     "categoria_origen": "Juguetes",
     "descuento": 0.0,
     "inventario": 2287,
-    "liquidacion": true,
-    "precio_liquidacion": 18.0
+    "promo": 50,
+    "promo_label": "Juguetes",
+    "promo_precio": 18.0,
+    "promo_antes": 36.0
   },
   {
     "sku": "YXJ-1522",
@@ -3062,7 +3066,7 @@
     "categoria_origen": "Hogar / Navidad",
     "descuento": 0.0,
     "inventario": 387,
-    "promo": 15,
+    "promo": 25,
     "promo_label": "Navidad"
   },
   {

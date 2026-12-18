@@ -304,7 +304,7 @@
         ${badge}
         <div class="liqbox unico${pct ? ' promo' : ''}"><span class="lbl">PRECIO${pct ? ` -${pct}%` : ''}</span>${pct ? `<span class="antes">${money(p.precio_unico)}</span>` : ''}<span class="precio">${money(pct ? d(p.precio_unico) : p.precio_unico)}</span><span class="min">Precio por pieza</span></div>
         <div class="franja"></div>
-        <div class="pie${pct ? ' promo' : ''}">${pct ? `${pct}% de descuento ya aplicado · mismo precio en cualquier cantidad` : 'Mismo precio en cualquier cantidad'}</div>
+        <div class="pie${pct ? ' promo' : ''}">${pct ? `${pct}% ya aplicado · no aplica 3% en efectivo` : 'Mismo precio en cualquier cantidad'}</div>
       </div>`;
     if (pct) return `
       <div class="card">
@@ -313,7 +313,7 @@
         <div class="sku">${esc(p.sku)}</div>
         ${cat ? `<div class="cat${cat.length > 34 ? ' larga' : ''}">${esc(cat)}</div>` : ''}
         <div class="nombre"><span>${esc(p.nombre)}</span></div>
-        <div class="liqbox may promo"><span class="lbl">MAYOREO -${pct}%</span><span class="antes">Antes <s>${money(p.precio_mayoreo)}</s></span><span class="precio">${money(d(p.precio_mayoreo))}</span><span class="min">Ahora · precio por pieza</span></div>
+        <div class="liqbox may promo"><span class="lbl">MAYOREO -${pct}%</span><span class="antes">Antes <s>${money(p.promo_antes || p.precio_mayoreo)}</s></span><span class="precio">${money(p.promo_precio || d(p.precio_mayoreo))}</span><span class="min">Ahora · precio por pieza</span></div>
         <div class="franja"></div>
         <div class="pie promo">${pct}% de descuento en precio Mayoreo</div>
       </div>`;
@@ -331,7 +331,7 @@
           <i class="linea"></i><span class="precio">${money(p.precio_distribuidor)}</span>
         </div>
         <div class="franja"></div>
-        <div class="pie${pct ? ' promo' : ''}">${pct ? `${pct}% de descuento en precio Mayoreo` : '3% de descuento pagando en efectivo'}</div>
+        <div class="pie${pct ? ' promo' : ''}">${pct ? `${pct}% de descuento en Mayoreo · no aplica 3% en efectivo` : '3% de descuento pagando en efectivo'}</div>
       </div>`;
   }
 
