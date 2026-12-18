@@ -1977,3 +1977,16 @@ body {
 .sin-foto small { font-size: 11px; font-weight: 700; letter-spacing: .02em; text-transform: uppercase; }
 .modal-sin-foto .sin-foto { font-size: 56px; }
 .modal-sin-foto .sin-foto small { font-size: 14px; }
+
+/* Promociones por categoría */
+.promo-badge { position: absolute; top: 8px; right: 8px; z-index: 3; background: #E8261C; color: #fff; font-weight: 900; font-size: 13px;
+  padding: 4px 10px; border-radius: 999px; box-shadow: 0 3px 0 #8f130c; letter-spacing: .02em; }
+.promo-antes { color: #94a3b8; font-weight: 500; font-size: .82em; margin-right: 2px; }
+.price-row.mayoreo .promo-antes { color: #ffd2cf; }
+.promo-note { margin: 8px 0; padding: 8px 10px; background: #fff1f0; border: 1px solid #fecaca; border-radius: 10px; color: #9f1239; font-size: 13px; font-weight: 600; }
+.promo-note .promo-badge { position: static; display: inline-block; margin-right: 4px; }
+.price-row.str-pub .price-value, .modal-price-row.str-pub .price-value { color: #E8261C !important; font-weight: 800; }
+.price-row.str-pub .promo-antes, .modal-price-row.str-pub .promo-antes { color: #94a3b8; }
+.price-row.promo-may { padding-top: 10px; padding-bottom: 10px; }
+.price-row.promo-may .price-value { font-size: 1.15em; }
+.promo-may-nota { margin-top: 6px; font-size: 11px; font-weight: 600; color: #E8261C; text-align: center; }

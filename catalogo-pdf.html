@@ -234,6 +234,26 @@
   .card .liqbox .precio { font-weight: 800; font-size: 15pt; line-height: 16pt; letter-spacing: -.2pt; }
   .card .liqbox .min { font-weight: 500; font-size: 3.6pt; line-height: 4.4pt; }
   .card .pie.liq { background: #dc2626; }
+
+  /* ---------- Promoción por categoría (Navidad -15%, Juguetes -10%) ---------- */
+  .card .promo-badge {
+    position: absolute; right: 4pt; top: 4pt; z-index: 2;
+    width: 27pt; height: 27pt; border-radius: 50%;
+    background: var(--rojo); color: #fff; border: 1.2pt solid #fff;
+    box-shadow: 0 .8pt 2pt rgba(0,0,0,.25);
+    display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1;
+  }
+  .card .promo-badge b { font-weight: 900; font-size: 7pt; letter-spacing: -.4pt; }
+  .card .promo-badge small { font-weight: 700; font-size: 2.7pt; letter-spacing: .2pt; margin-top: .6pt; }
+  .card .antes { font-weight: 500; font-size: 4.4pt; color: #8a8f94; text-decoration: line-through; margin-right: 1.4pt; }
+  .card .fila .antes { position: absolute; left: 36pt; top: 2.2pt; font-size: 4.2pt; }
+  .card .fila .precio .antes { letter-spacing: 0; }
+  .card .liqbox .antes { font-size: 5.2pt; line-height: 5.6pt; color: #cfe0ff; margin: 0; }
+  .card .liqbox.promo .precio { font-size: 13pt; line-height: 13.6pt; }
+  .card .pie.promo { background: var(--rojo); }
+  .card .liqbox.may { background: linear-gradient(90deg, #E8261C, #b5150d); }
+  .card .liqbox.may .antes { color: #ffe1de; font-size: 6pt; line-height: 6.6pt; text-decoration: none; font-weight: 600; }
+  .card .liqbox.may .antes s { text-decoration: line-through; }
   .card.liq::before { background-image: url('pdf/sombra-roja.png'); }
   .page[data-cat="Liquidación"] .cat-head b { background: linear-gradient(90deg, #f97316, #dc2626); }
 </style>
@@ -254,6 +274,10 @@
   const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
   function tarjeta(p) {
+    const pct = Number(p.promo) || 0;
+    const d = v => Math.round(Number(v || 0) * (100 - pct)) / 100;
+    const pm = v => pct ? money(d(v)) : money(v);
+    const badge = pct ? `<div class="promo-badge"><b>-${pct}%</b><small>${p.promo_label === 'Navidad' ? 'NAVIDAD' : 'JUGUETES'}</small></div>` : '';
     const cat = (p.categoria || '').trim();
     const foto = p.imagen
       ? `<img src="${IMG}${encodeURI(p.imagen)}" alt="" onerror="this.parentNode.classList.add('vacia');this.outerHTML='<span>Foto no disponible</span>'">`
@@ -277,9 +301,21 @@
         <div class="sku">${esc(p.sku)}</div>
         ${cat ? `<div class="cat${cat.length > 34 ? ' larga' : ''}">${esc(cat)}</div>` : ''}
         <div class="nombre"><span>${esc(p.nombre)}</span></div>
-        <div class="liqbox unico"><span class="lbl">PRECIO</span><span class="precio">${money(p.precio_unico)}</span><span class="min">Precio por pieza</span></div>
+        ${badge}
+        <div class="liqbox unico${pct ? ' promo' : ''}"><span class="lbl">PRECIO${pct ? ` -${pct}%` : ''}</span>${pct ? `<span class="antes">${money(p.precio_unico)}</span>` : ''}<span class="precio">${money(pct ? d(p.precio_unico) : p.precio_unico)}</span><span class="min">Precio por pieza</span></div>
         <div class="franja"></div>
-        <div class="pie">Mismo precio en cualquier cantidad</div>
+        <div class="pie${pct ? ' promo' : ''}">${pct ? `${pct}% de descuento ya aplicado · mismo precio en cualquier cantidad` : 'Mismo precio en cualquier cantidad'}</div>
+      </div>`;
+    if (pct) return `
+      <div class="card">
+        <div class="${fotoCls}">${foto}</div>
+        ${badge}
+        <div class="sku">${esc(p.sku)}</div>
+        ${cat ? `<div class="cat${cat.length > 34 ? ' larga' : ''}">${esc(cat)}</div>` : ''}
+        <div class="nombre"><span>${esc(p.nombre)}</span></div>
+        <div class="liqbox may promo"><span class="lbl">MAYOREO -${pct}%</span><span class="antes">Antes <s>${money(p.precio_mayoreo)}</s></span><span class="precio">${money(d(p.precio_mayoreo))}</span><span class="min">Ahora · precio por pieza</span></div>
+        <div class="franja"></div>
+        <div class="pie promo">${pct}% de descuento en precio Mayoreo</div>
       </div>`;
     return `
       <div class="card">
@@ -287,14 +323,15 @@
         <div class="sku">${esc(p.sku)}</div>
         ${cat ? `<div class="cat${cat.length > 34 ? ' larga' : ''}">${esc(cat)}</div>` : ''}
         <div class="nombre"><span>${esc(p.nombre)}</span></div>
+        ${badge}
         <div class="fila publico"><span class="tachado">Público</span><i class="linea"></i><span class="precio tachado">${money(p.precio_publico)}</span></div>
-        <div class="fila mayoreo"><span>Mayoreo</span><i class="linea"></i><span class="precio">${money(p.precio_mayoreo)}</span></div>
+        <div class="fila mayoreo"><span>Mayoreo</span>${pct ? `<span class="antes">${money(p.precio_mayoreo)}</span>` : '<i class="linea"></i>'}<span class="precio">${pm(p.precio_mayoreo)}</span></div>
         <div class="distribuidor">
           <span class="lbl">Distribuidor</span><span class="min">$5,999 de compra mínima</span>
           <i class="linea"></i><span class="precio">${money(p.precio_distribuidor)}</span>
         </div>
         <div class="franja"></div>
-        <div class="pie">3% de descuento pagando en efectivo</div>
+        <div class="pie${pct ? ' promo' : ''}">${pct ? `${pct}% de descuento en precio Mayoreo` : '3% de descuento pagando en efectivo'}</div>
       </div>`;
   }
 

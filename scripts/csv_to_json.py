@@ -33,13 +33,13 @@ DESTACADOS_PATH = os.path.join(RAIZ, 'data', 'destacados.txt')
 DESTACADOS = 'Destacados'
 # Liquidación: SKU,Precio (precio único; los centavos se redondean hacia arriba)
 LIQUIDACION_PATH = os.path.join(RAIZ, 'data', 'liquidacion.csv')
-# Juguetes con precio único (no vienen en catalogo.csv): SKU,Nombre,Inventario,Precio
-JUGUETES_PATH = os.path.join(RAIZ, 'data', 'juguetes.csv')
 JUGUETES = 'Juguetes'
+# % de descuento por categoría (vacío = sin promoción)
+PROMOS = {'Navidad': 15, JUGUETES: 10}
 
 # Orden en que aparecen en la página y en el PDF
 CATEGORIAS = [
-    JUGUETES,          # data/juguetes.csv (precio único) — hasta arriba
+    JUGUETES,          # categoría Juguetes del CSV — hasta arriba
     DESTACADOS,        # lista de data/destacados.txt (llevan badge "Destacado")
     MAS_VENDIDOS,      # lista de data/mas-vendidos.txt
     'Navidad',
@@ -92,7 +92,7 @@ REGLAS = {
     'hogar / ventiladores': 'Ventiladores',
     'hogar': 'Hogar',
     'temporada': None,           # regalos de temporada → palabras clave / Otros
-    'juguetes': 'Entretenimiento',
+    'juguetes': JUGUETES,
     'entretenimiento': 'Entretenimiento',
     'audifonos': 'Audio',
     'bocinas': 'Audio',
@@ -179,8 +179,9 @@ def resolver_imagen(nombre, imgs, por_base):
     if low in imgs:
         return low
     base = os.path.splitext(low)[0].strip()
-    if base in por_base:
-        return por_base[base]
+    for b in (base, base.lstrip('#').strip()):
+        if b in por_base:
+            return por_base[b]
     return low
 
 
@@ -221,30 +222,21 @@ def main():
                 'inventario': entero(inv, -1) if inv else -1,
             })
 
-    # Juguetes de data/juguetes.csv: un solo precio para cualquier cantidad
-    if os.path.exists(JUGUETES_PATH):
-        ya = {p['sku'].strip().upper() for p in productos}
-        with open(JUGUETES_PATH, newline='', encoding='utf-8-sig') as f:
-            for row in csv.DictReader(f):
-                row = {(k or '').strip(): (v or '').strip() for k, v in row.items()}
-                sku = row.get('SKU', '')
-                precio = limpiar_precio(row.get('Precio'))
-                if not sku or precio <= 0 or sku.upper() in ya:
-                    continue
-                img = ''
-                for b in (sku.lower(), sku.lower().lstrip('#')):
-                    if b in por_base:
-                        img = por_base[b]
-                        break
-                inv = row.get('Inventario', '')
-                productos.append({
-                    'sku': sku, 'nombre': row.get('Nombre', ''), 'imagen': img,
-                    'precio_publico': precio, 'precio_mayoreo': precio,
-                    'precio_distribuidor': precio, 'precio_caja': precio, 'piezas_caja': 0,
-                    'categoria': JUGUETES, 'categoria_origen': 'Juguetes (data/juguetes.csv)',
-                    'descuento': 0.0, 'inventario': entero(inv, -1) if inv else -1,
-                    'precio_unico': precio,
-                })
+    # Promociones por categoría (se muestran con badge y precio rebajado en la página y el PDF).
+    # Aplican a Público, Mayoreo, Distribuidor y precio único; no a precio caja ni a liquidación.
+    for p in productos:
+        if p['categoria'] in PROMOS:
+            p['promo'] = PROMOS[p['categoria']]
+            p['promo_label'] = p['categoria']
+        elif 'tablet infantil' in p['nombre'].lower():   # las tablets infantiles cuentan como juguete
+            p['promo'] = PROMOS[JUGUETES]
+            p['promo_label'] = JUGUETES
+
+    # Precio único: si Público, Mayoreo, Distribuidor y Caja son iguales, se muestra un solo precio
+    for p in productos:
+        pr = {p['precio_publico'], p['precio_mayoreo'], p['precio_distribuidor'], p['precio_caja']}
+        if len(pr) == 1 and p['precio_mayoreo'] > 0:
+            p['precio_unico'] = p['precio_mayoreo']
 
     # Liquidación: precio único, sin descuentos ni promociones adicionales
     liq = {}
@@ -260,6 +252,7 @@ def main():
         k = p['sku'].strip().upper()
         if k in liq:
             p['liquidacion'] = True
+            p.pop('promo', None); p.pop('promo_label', None)
             p['precio_liquidacion'] = float(liq[k])
             p['descuento'] = 0.0
     faltan_liq = [s for s in liq if s not in {p['sku'].strip().upper() for p in productos}]
