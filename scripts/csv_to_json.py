@@ -40,6 +40,8 @@ PROMOS = {'Navidad': 15, JUGUETES: 10}
 ESPECIALES = {'AJ09-39': 50, 'DD2504': 50}   # pizarrones mágicos
 # Excepciones con otro % real sobre precio Mayoreo (SKU → %)
 PROMO_SKU = {'SD-2518': 25}   # paquete 6 esferas 8 cm
+# Productos a los que no aplica ningún descuento (ni promociones ni 3% en efectivo)
+SIN_DESCUENTOS = {'M016'}     # memorias USB con música, $69.99 precio único
 
 # Orden en que aparecen en la página y en el PDF
 CATEGORIAS = [
@@ -239,6 +241,11 @@ def main():
         if k in PROMO_SKU:                                # excepción: otro % sobre Mayoreo
             p['promo'] = PROMO_SKU[k]
             p.setdefault('promo_label', p['categoria'])
+
+    for p in productos:
+        if p['sku'].strip().upper() in SIN_DESCUENTOS:
+            p['sin_descuentos'] = True
+            p.pop('promo', None); p.pop('promo_label', None)
 
     # Precio único: si Público, Mayoreo, Distribuidor y Caja son iguales, se muestra un solo precio
     for p in productos:

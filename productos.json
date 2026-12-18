@@ -1722,15 +1722,17 @@
     "sku": "M016",
     "nombre": "Memoria Usb 16 GB con Musica",
     "imagen": "m016.jpg",
-    "precio_publico": 80.0,
-    "precio_mayoreo": 68.0,
-    "precio_distribuidor": 64.0,
-    "precio_caja": 62.0,
+    "precio_publico": 69.99,
+    "precio_mayoreo": 69.99,
+    "precio_distribuidor": 69.99,
+    "precio_caja": 69.99,
     "piezas_caja": 1000,
     "categoria": "Los más vendidos",
     "categoria_origen": "Memorias / USB",
     "descuento": 0.0,
-    "inventario": 125
+    "inventario": 125,
+    "sin_descuentos": true,
+    "precio_unico": 69.99
   },
   {
     "sku": "P9",

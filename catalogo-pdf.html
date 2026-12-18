@@ -304,7 +304,7 @@
         ${badge}
         <div class="liqbox unico${pct ? ' promo' : ''}"><span class="lbl">PRECIO${pct ? ` -${pct}%` : ''}</span>${pct ? `<span class="antes">${money(p.precio_unico)}</span>` : ''}<span class="precio">${money(pct ? d(p.precio_unico) : p.precio_unico)}</span><span class="min">Precio por pieza</span></div>
         <div class="franja"></div>
-        <div class="pie${pct ? ' promo' : ''}">${pct ? `${pct}% ya aplicado · no aplica 3% en efectivo` : 'Mismo precio en cualquier cantidad'}</div>
+        <div class="pie${pct ? ' promo' : ''}">${pct ? `${pct}% ya aplicado · no aplica 3% en efectivo` : (p.sin_descuentos ? 'Precio único · no aplican descuentos' : 'Mismo precio en cualquier cantidad')}</div>
       </div>`;
     if (pct) return `
       <div class="card">

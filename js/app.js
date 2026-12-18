@@ -544,7 +544,7 @@ function createCard(p) {
         <div class="price-row mayoreo unico">
           <span class="price-label">Precio</span>
           <span class="price-value">${pv(p.precio_unico, promoPct(p), fmtShort)}</span>
-        </div>
+        </div>${p.sin_descuentos ? '<div class="liq-nota">Precio único · no aplican descuentos</div>' : ''}
       </div>` : `<div class="card-prices">
         <div class="price-row public">
           <span class="price-label">Público</span>
@@ -672,7 +672,7 @@ function showModal(p) {
           <div class="modal-price-row mayoreo">
             <span class="price-label">Precio por pieza</span>
             <span class="price-value">${pv(p.precio_unico, promoPct(p), fmt)}</span>
-          </div>
+          </div>${p.sin_descuentos ? '<div class="liq-note">Precio único en cualquier cantidad. No aplican descuentos, 3% en efectivo ni otras promociones.</div>' : ''}
         </div>` : `<div class="modal-prices">
           <div class="modal-price-row public">
             <span class="price-label">Precio Público</span>
