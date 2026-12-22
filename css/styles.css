@@ -1990,3 +1990,25 @@ body {
 .price-row.promo-may { padding-top: 10px; padding-bottom: 10px; }
 .price-row.promo-may .price-value { font-size: 1.15em; }
 .promo-may-nota { margin-top: 6px; font-size: 11px; font-weight: 600; color: #E8261C; text-align: center; }
+
+/* ─── Carrito: que siempre se vean los botones, también en celulares pequeños ─── */
+.cart-panel { height: 100vh; height: 100dvh; }
+.cart-items { min-height: 96px; }
+.cart-footer {
+  max-height: 72vh; max-height: 72dvh;
+  overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain;
+  padding-bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+}
+.cart-footer .btn-whatsapp { order: 0; }
+@media (max-height: 720px), (max-width: 380px) {
+  .cart-header { padding: 10px 14px; }
+  .cart-footer { padding: 10px 14px calc(10px + env(safe-area-inset-bottom, 0px)); gap: 7px; }
+  .cart-shipping-notice, .cart-online-pay-note { font-size: 11px; padding: 6px 8px; }
+  .btn-whatsapp, .btn-pay-online { padding-top: 11px; padding-bottom: 11px; font-size: 14px; }
+  .cart-pay-label { font-size: 12px; }
+}
+@media (max-height: 560px) {
+  .cart-shipping-notice { display: none; }
+  .cart-items { min-height: 70px; }
+}
+body.cart-open .fab { display: none !important; }

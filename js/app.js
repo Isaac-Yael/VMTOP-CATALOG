@@ -18,7 +18,7 @@ const CONFIG = {
 };
 
 /* ─── Envío ──────────────────────────────────────────────────────── */
-const SHIPPING_THRESHOLD = 2499;
+const SHIPPING_THRESHOLD = Infinity;   // ya no hay envío gratis por monto
 const SHIPPING_COST      = 185;
 function calcShipping(total) { return total >= SHIPPING_THRESHOLD ? 0 : SHIPPING_COST; }
 
@@ -1176,11 +1176,13 @@ function openCart()  {
   CART_DOM.panel.classList.add('open');
   CART_DOM.backdrop.classList.add('visible');
   document.body.style.overflow = 'hidden';
+  document.body.classList.add('cart-open');
 }
 function closeCart() {
   CART_DOM.panel.classList.remove('open');
   CART_DOM.backdrop.classList.remove('visible');
   document.body.style.overflow = '';
+  document.body.classList.remove('cart-open');
 }
 
 function sendWhatsApp() {
