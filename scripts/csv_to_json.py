@@ -185,10 +185,15 @@ def resolver_imagen(nombre, imgs, por_base):
     if low in imgs:
         return low
     base = os.path.splitext(low)[0].strip()
-    for b in (base, base.lstrip('#').strip()):
+    for b in (base, base.lstrip('#').strip(), sin_acentos(base)):
         if b in por_base:
             return por_base[b]
     return low
+
+
+def sin_acentos(t):
+    import unicodedata
+    return ''.join(c for c in unicodedata.normalize('NFKD', t) if not unicodedata.combining(c))
 
 
 def main():
@@ -202,6 +207,9 @@ def main():
         # preferimos .jpg si hay varias extensiones
         if b not in por_base or f.lower().endswith('.jpg'):
             por_base[b] = f
+        sa = sin_acentos(b)
+        if sa not in por_base or f.lower().endswith('.jpg'):
+            por_base[sa] = f
 
     productos = []
     with open(CSV_PATH, newline='', encoding='utf-8-sig') as f:
